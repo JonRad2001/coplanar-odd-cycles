@@ -1,5 +1,6 @@
 import PlanarCycles
 
+-- PlanarCycles.Criterion
 #print axioms PlanarCycles.Vec
 #print axioms PlanarCycles.dot
 #print axioms PlanarCycles.sq
@@ -48,6 +49,8 @@ import PlanarCycles
 #print axioms PlanarCycles.gram
 #print axioms PlanarCycles.gram_plane
 #print axioms PlanarCycles.triple_gram
+
+-- PlanarCycles.Prime
 #print axioms PlanarCycles.InT
 #print axioms PlanarCycles.cube_inverse
 #print axioms PlanarCycles.residue_obstruction
@@ -66,6 +69,8 @@ import PlanarCycles
 #print axioms PlanarCycles.large_inert_prime
 #print axioms PlanarCycles.twice_inert_inT
 #print axioms PlanarCycles.unbounded_nonexistence
+
+-- PlanarCycles.Short
 #print axioms PlanarCycles.conic_reduce
 #print axioms PlanarCycles.Vanishes
 #print axioms PlanarCycles.Vanishes.add
@@ -87,6 +92,8 @@ import PlanarCycles
 #print axioms PlanarCycles.ninety_inT
 #print axioms PlanarCycles.seven_walk
 #print axioms PlanarCycles.minimum_ninety
+
+-- PlanarCycles.Bounds
 #print axioms PlanarCycles.combine
 #print axioms PlanarCycles.combine_length
 #print axioms PlanarCycles.combine_total
@@ -98,6 +105,8 @@ import PlanarCycles
 #print axioms PlanarCycles.odd_coefficient
 #print axioms PlanarCycles.short_construction
 #print axioms PlanarCycles.strict_criterion
+
+-- PlanarCycles.Construction
 #print axioms PlanarCycles.scale
 #print axioms PlanarCycles.sq_scale
 #print axioms PlanarCycles.dot_scale
@@ -120,6 +129,8 @@ import PlanarCycles
 #print axioms PlanarCycles.frame_walk
 #print axioms PlanarCycles.frame_length
 #print axioms PlanarCycles.frame_minimum
+
+-- PlanarCycles.Rational
 #print axioms PlanarCycles.total_scale
 #print axioms PlanarCycles.scale_walk_iff
 #print axioms PlanarCycles.halve_step
@@ -150,6 +161,8 @@ import PlanarCycles
 #print axioms PlanarCycles.lift_walk
 #print axioms PlanarCycles.rational_minimum_ninety
 #print axioms PlanarCycles.frame_rational_minimum
+
+-- PlanarCycles.Examples
 #print axioms PlanarCycles.finite_test
 #print axioms PlanarCycles.inert_once
 #print axioms PlanarCycles.certified_minimum
@@ -157,6 +170,8 @@ import PlanarCycles
 #print axioms PlanarCycles.minimum_2050
 #print axioms PlanarCycles.minimum_2550
 #print axioms PlanarCycles.minimum_4750
+
+-- PlanarCycles.Local
 #print axioms PlanarCycles.Produce.two_unit
 #print axioms PlanarCycles.Produce.unit_direction
 #print axioms PlanarCycles.Produce.input
@@ -166,6 +181,8 @@ import PlanarCycles
 #print axioms PlanarCycles.Produce.avoid_prime
 #print axioms PlanarCycles.Produce.simple_lift
 #print axioms PlanarCycles.Produce.exact_prime
+
+-- PlanarCycles.Assemble
 #print axioms PlanarCycles.Produce.integer_crt
 #print axioms PlanarCycles.Produce.cross_norm_congr
 #print axioms PlanarCycles.Produce.cross_crt
@@ -174,12 +191,16 @@ import PlanarCycles
 #print axioms PlanarCycles.Produce.negsquare_cast
 #print axioms PlanarCycles.Produce.local_choices
 #print axioms PlanarCycles.Produce.simultaneous
+
+-- PlanarCycles.Frame
 #print axioms PlanarCycles.Produce.sum_mod_eight
 #print axioms PlanarCycles.Produce.parameters
 #print axioms PlanarCycles.Produce.identity
 #print axioms PlanarCycles.Produce.prime_exponent
 #print axioms PlanarCycles.produce_frame
 #print axioms PlanarCycles.produce_minima
+
+-- PlanarCycles.ThreeSquares
 #print axioms PlanarCycles.ThreeSquares.box
 #print axioms PlanarCycles.ThreeSquares.sq_sub_lt
 #print axioms PlanarCycles.ThreeSquares.dvd_of_zmod
@@ -196,12 +217,16 @@ import PlanarCycles
 #print axioms PlanarCycles.ThreeSquares.balance
 #print axioms PlanarCycles.ThreeSquares.descend
 #print axioms PlanarCycles.three_squares_three_mod_eight
+
+-- PlanarCycles.SelectPrime
 #print axioms PlanarCycles.plane_progression
 #print axioms PlanarCycles.plane_nonsquare_class
 #print axioms PlanarCycles.plane_factor
 #print axioms PlanarCycles.plane_symbol_prime
 #print axioms PlanarCycles.plane_root
 #print axioms PlanarCycles.select_plane_prime
+
+-- PlanarCycles.PrimeMinimum
 #print axioms PlanarCycles.prime_frame_length
 #print axioms PlanarCycles.rational_of_all_scales
 #print axioms PlanarCycles.fresh_prime_separates
@@ -209,7 +234,47 @@ import PlanarCycles
 #print axioms PlanarCycles.prime_minimum_scaled
 #print axioms PlanarCycles.prime_minimum
 #print axioms PlanarCycles.infinite_prime_minima
+
+-- PlanarCycles.Realization
 #print axioms PlanarCycles.rational_square_iff
 #print axioms PlanarCycles.prime_realization
 #print axioms PlanarCycles.prime_realization_scaled
 #print axioms PlanarCycles.prime_square_classes
+
+-- PlanarCycles.RefinedMinimum
+#print axioms PlanarCycles.refined_frame_minima
+#print axioms PlanarCycles.odd_valuation_separates
+#print axioms PlanarCycles.odd_valuation_sequence
+#print axioms PlanarCycles.refined_factors
+
+-- PlanarCycles.Perpendicular
+#print axioms PlanarCycles.Perpendicular.transport
+#print axioms PlanarCycles.Perpendicular.odd_scale
+#print axioms PlanarCycles.perpendicular_scaled
+
+-- PlanarCycles.RefinedSelection
+#print axioms PlanarCycles.RefinedSelection.LocalClass
+#print axioms PlanarCycles.RefinedSelection.target_unit
+#print axioms PlanarCycles.RefinedSelection.local_choice
+#print axioms PlanarCycles.RefinedSelection.coprime24
+#print axioms PlanarCycles.RefinedSelection.progression
+#print axioms PlanarCycles.RefinedSelection.product_prime
+#print axioms PlanarCycles.RefinedSelection.First
+#print axioms PlanarCycles.RefinedSelection.First.coprime
+#print axioms PlanarCycles.RefinedSelection.First.odd
+#print axioms PlanarCycles.RefinedSelection.first_factor
+#print axioms PlanarCycles.RefinedSelection.small_factor
+#print axioms PlanarCycles.RefinedSelection.at_three
+#print axioms PlanarCycles.RefinedSelection.factor_data
+#print axioms PlanarCycles.RefinedSelection.local_consequences
+#print axioms PlanarCycles.RefinedSelection.Roots
+#print axioms PlanarCycles.RefinedSelection.prime_roots
+#print axioms PlanarCycles.RefinedSelection.square_crt
+#print axioms PlanarCycles.RefinedSelection.product_roots
+#print axioms PlanarCycles.RefinedSelection.product_inT
+#print axioms PlanarCycles.RefinedSelection.second_symbol
+#print axioms PlanarCycles.RefinedSelection.first_roots
+#print axioms PlanarCycles.choose_refined
+
+-- PlanarCycles.TheoremB
+#print axioms PlanarCycles.theorem_B

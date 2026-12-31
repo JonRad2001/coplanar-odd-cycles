@@ -1,32 +1,35 @@
 Odd coplanar vector cycles in three dimensions
+Theorem B including the squarefree part
 Local verification on 31 December 2026 UTC
 
-The 15 library modules were compiled from source with Lean and separately
-with Lake. Both runs passed the two axiom reports and kernel replay.
+Theorem and signature
+  PlanarCycles.theorem_B in PlanarCycles.TheoremB
+  Only hypotheses on r are Nat.Prime r and 7 ≤ r.
+  Lean checked the integrated proof directly and in a fresh Lake build.
 
 Offline Lake check
   The project build directory started empty. Lake used local copies of
   the nine pinned dependency trees and their compiled objects through
-  --packages. No dependency was fetched or rebuilt.
+  --packages. All 3694 dependency targets were already up to date.
   LEAN_NUM_THREADS=1, --no-cache, --wfail
   Per-module targets built in import order, one at a time.
-  lake build              Build completed successfully (3711 jobs).
-  lake --no-build build   All targets up-to-date (3711 jobs).
+  lake build              Build completed successfully (3715 jobs).
+  lake --no-build build   All targets up-to-date (3715 jobs).
 
 Serial audit of the Lake objects
   python verify.py --built .lake/build/lib/lean --replay
   The local run additionally selected the toolchain and dependency paths
-  and allowed a wait for available memory.
+  and used --shared-windows with a wait for available memory.
 
 Lean 4.33.1  Mathlib 0df444a360eaa60ab8c11dca51a86af692955474
 Dependency revisions checked 9
-Source and configuration SHA256 (UTF-8, LF) c7495eae5e297538f18131e698780224e325a671c0b44f688c057515279f78c0
-Library modules 15 (existing objects)
-Audit 213 PASS
+Source and configuration SHA256 (UTF-8, LF) 6a9e303a1665751b0f21140ca522f481746df0e4e26d7d9bbe3b50f838b636f2
+Library modules 19 (existing objects)
+Audit 243 PASS
 Receipt 16 PASS
 Axioms used Classical.choice, Quot.sound, propext
-leanchecker 15 modules PASS
-PASS 213 explicit declarations including 175 theorems
+leanchecker 19 modules PASS
+PASS 243 explicit declarations including 202 theorems
 
 The digest covers the Lean sources, both reports' source files,
 lakefile.toml, lean-toolchain and lake-manifest.json. The replay covers

@@ -17,7 +17,8 @@ VERSION = "4.33.1"
 REV = "0df444a360eaa60ab8c11dca51a86af692955474"
 PARTS = ("Criterion", "Prime", "Short", "Bounds", "Construction", "Rational",
          "Examples", "Local", "Assemble", "Frame", "ThreeSquares", "SelectPrime",
-         "PrimeMinimum", "Realization")
+         "PrimeMinimum", "Realization", "RefinedMinimum", "Perpendicular",
+         "RefinedSelection", "TheoremB")
 MODULES = ["PlanarCycles." + part for part in PARTS] + ["PlanarCycles"]
 DECL = re.compile(r"^(theorem|lemma|def|structure|abbrev|inductive)\s+([^ :\n]+)")
 REPORT = re.compile(r"'([^']+)' (?:depends on axioms: \[([^]]*)\]|does not depend on any axioms)")
@@ -38,7 +39,7 @@ def command(args, env):
     return proc.stdout.strip()
 
 
-def enough_memory(max_wait):
+def enough_memory(max_wait, shared=False):
     if os.name != "nt":
         return
 
@@ -55,8 +56,24 @@ def enough_memory(max_wait):
         if not ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(s)):
             raise ctypes.WinError()
         if s.free_commit >= 5 * 1024**3 and s.available >= 2 * 1024**3:
-            return
-        require(time.monotonic() < end, "Windows memory reserve is too low")
+            if not shared:
+                return
+            # Optional extra margin for a Windows host running another Lean build.
+            probe = """
+            $ErrorActionPreference = 'Stop'
+            $m = Get-CimInstance Win32_PerfFormattedData_PerfOS_Memory
+            $count = @(Get-Process lean,leanchecker -ErrorAction SilentlyContinue).Count
+            [math]::Floor(($m.CommitLimit - $m.CommittedBytes) / 1MB)
+            $count
+            exit 0
+            """
+            output = subprocess.check_output(
+                ["powershell.exe", "-NoProfile", "-NonInteractive", "-Command", probe],
+                encoding="utf-8")
+            available, active = map(int, output.split())
+            if available >= 8500 and active < 2:
+                return
+        require(time.monotonic() < end, "Windows memory or process reserve is too low")
         time.sleep(8)
 
 
@@ -142,9 +159,11 @@ def main():
     parser.add_argument("--built", type=Path, help="Reuse an existing project object directory")
     parser.add_argument("--replay", action="store_true", help="Also replay the modules with leanchecker")
     parser.add_argument("--wait", type=int, default=0, help="Memory wait limit in seconds per call on Windows")
+    parser.add_argument("--shared-windows", action="store_true",
+                        help="Also check Windows commit headroom and concurrent Lean processes")
     args = parser.parse_args()
     packages = args.packages.resolve()
-    env = dict(os.environ, LEAN_NUM_THREADS="2")
+    env = dict(os.environ, LEAN_NUM_THREADS="1")
     pin = json.loads((ROOT / "lake-manifest.json").read_text(encoding="utf-8"))
     require(pin["name"] == "planar_cycles", "Wrong package name")
     paths = []
@@ -173,23 +192,23 @@ def main():
         for f, module in zip(files, MODULES):
             obj = objects / f.with_suffix(".olean")
             if not args.built:
-                enough_memory(args.wait)
+                enough_memory(args.wait, args.shared_windows)
                 print("Checking", module, flush=True)
-                out = command([args.lean, "-j2", "-o", str(obj), str(f)], env)
+                out = command([args.lean, "-j1", "-o", str(obj), str(f)], env)
                 require(not out, out)
             require(obj.is_file(), "Missing object for " + module)
         print("Library modules", len(files), "(existing objects)" if args.built else "(fresh)", flush=True)
         used = set()
         for stem, names in audit.items():
-            enough_memory(args.wait)
-            out = command([args.lean, "-j2", stem + ".lean"], env)
+            enough_memory(args.wait, args.shared_windows)
+            out = command([args.lean, "-j1", stem + ".lean"], env)
             used.update(check_report(out, names))
             print(stem, len(names), "PASS", flush=True)
         print("Axioms used", ", ".join(sorted(used)), flush=True)
         if args.replay:
             prefix = Path(command([args.lean, "--print-prefix"], env))
             checker = prefix / "bin" / ("leanchecker.exe" if os.name == "nt" else "leanchecker")
-            enough_memory(args.wait)
+            enough_memory(args.wait, args.shared_windows)
             env["LEAN_NUM_THREADS"] = "1"
             output = command([str(checker), "-v", "PlanarCycles"], env)
             lines = output.splitlines()

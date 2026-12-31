@@ -329,4 +329,3 @@ theorem three_squares_three_mod_eight {D : ℕ} (hD : D % 8 = 3) :
   exact descend hL h
 
 end PlanarCycles
-

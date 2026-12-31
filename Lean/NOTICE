@@ -9,7 +9,9 @@ at 8f41c635137b7f8339780b5175a85ea4de44fc74, Apache License 2.0.
 PlanarCycles/Prime.lean uses the triangle obstruction with separate definitions
 for vector lists. PlanarCycles/ThreeSquares.lean adapts the conic argument,
 modular roots and orthogonal frame to prove an integral three-square
-representation by descent. See the source headers for details.
+representation by descent. The refinement in PlanarCycles/Perpendicular.lean
+uses that conic argument and transports one vector between normals of equal
+length. See the source headers for details.
 
 The following notice accompanied the original project. The filenames in
 this notice refer to that repository.

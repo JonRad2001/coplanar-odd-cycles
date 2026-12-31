@@ -4,15 +4,25 @@ Lean 4.33.1 formalization of the prime realization result and related theorems f
 
 **For every prime $r\ge 7$, infinitely many distinct rational square classes contain a positive integer $t\in T$ with $f(t)=f_{\mathbb Q}(t)=r$.** Both minima remain $r$ at $u^2t$ for every positive integer $u$. If $u$ is odd, $u^2t$ also lies in $T$.
 
-Here $f$ is the least odd length of a list of coplanar integer vectors of squared norm $t$ with zero sum. The corresponding minimum for rational vectors is $f_{\mathbb Q}$. Repeated steps are allowed.
+Theorem B also prescribes the entire squarefree part of each $t$. There is an odd positive integer $k$ with one of the following factorizations.
+
+| Residue of $r$ | Squared norm $t$ | Squarefree part |
+| --- | --- | --- |
+| $r\not\equiv1\pmod8$ | $2Pk^2$ | $2P$ |
+| $r\equiv1\pmod8$ | $2pPk^2$ | $2pP$ |
+
+Here $P>r$ is an odd prime. In the second row, $p$ is another odd prime distinct from $P$. The formal statement also gives the rational minimum $r$ at the squarefree part itself.
+
+We write $f(t)$ for the least odd length of a list of coplanar integer vectors of squared norm $t$ with zero sum. The corresponding minimum for rational vectors is $f_{\mathbb Q}$. Repeated steps are allowed.
 
 ## Main statements
 
-Import `PlanarCycles` or just [PlanarCycles.Realization](PlanarCycles/Realization.lean). The only hypotheses on the requested minimum are that $r$ is prime and $7\le r$.
+Import `PlanarCycles` or just [PlanarCycles.TheoremB](PlanarCycles/TheoremB.lean). The only hypotheses on the requested minimum are that $r$ is prime and $7\le r$.
 
 ```lean
 import PlanarCycles
 
+#check PlanarCycles.theorem_B
 #check PlanarCycles.prime_realization
 #check PlanarCycles.prime_realization_scaled
 #check PlanarCycles.prime_square_classes
@@ -20,12 +30,13 @@ import PlanarCycles
 
 | Theorem in the namespace `PlanarCycles` | Conclusion |
 | --- | --- |
+| [theorem_B](PlanarCycles/TheoremB.lean) | The entire Theorem B statement with both squarefree parts, strict growth and all positive integer dilations. |
 | `prime_realization` | There is a common $t\in T$ realizing both minima. |
 | `prime_realization_scaled` | A single choice of $t$ works at every positive integer scale. |
 | `prime_square_classes` | There is a strictly increasing sequence of such $t$ with all these scaling properties. For $i\ne j$ the ratio $t_i/t_j$ is not a square in $\mathbb Q$. |
 | [prime_minimum_scaled](PlanarCycles/PrimeMinimum.lean) | For any prescribed bound $N$, one can also require a prime $P>\max(N,r)$ with $P\equiv2\pmod3$ and $v_P(t)=1$. |
 
-The three-square representation, the prime selection and the simultaneous construction of local residues are proved in the library. They are internal steps of the proof. A user of these four statements supplies no existence hypotheses for them.
+The proof of `theorem_B` combines [prime selection](PlanarCycles/RefinedSelection.lean), an [integral normal and a perpendicular vector](PlanarCycles/Perpendicular.lean), and [control of the denominator and the minimum](PlanarCycles/RefinedMinimum.lean). All three steps are proved in Lean. The other four results use an independent construction in [Realization.lean](PlanarCycles/Realization.lean) and [PrimeMinimum.lean](PlanarCycles/PrimeMinimum.lean). The prime of valuation exactly one in that construction need not serve as the separating prime in the refined proof.
 
 ## Definitions and scope
 
@@ -43,10 +54,10 @@ The normal convention agrees with ordinary coplanarity. A nonempty zero-sum list
 | Part of the preprint | Formal coverage |
 | --- | --- |
 | Theorem A | [Three-vector criterion](PlanarCycles/Criterion.lean), explicit construction of length at most $3t$, [strict bound $f(t)<t$](PlanarCycles/Bounds.lean) whenever $t\in T$ and the lattice minimum exists, and the [lower bound seven](PlanarCycles/Short.lean) for every such odd list, [also over the rationals](PlanarCycles/Rational.lean). |
-| Theorem B | Simultaneous realizations for each prime at least seven, infinitely many distinct rational square classes, and the scaling conclusion. The proof uses a direct cross product construction. |
+| Theorem B | All conclusions, including the prescribed squarefree part. The formal proof allows a further odd denominator in the perpendicular vector. |
 | Further results | [Nonexistence for $t=2m\in T$ with $m$ prime, and unboundedly many such cases](PlanarCycles/Prime.lean). The short examples below give exact minima over both domains. |
 
-**Limits.** The final refinement of Theorem B prescribes the entire squarefree part of $t$ as twice one prime or twice a product of two distinct primes. The formal proof controls one fresh prime of valuation one and does not establish that refinement. The universal existence of the rational minimum on $T$, the stronger numerical upper bound in Theorem A, the full admissibility and lattice arguments of Sections 5 and 6, the formula in Theorem C, and the remaining example searches are outside this library. This is a partial formalization of the paper.
+**Limits.** Theorem B specifies the squarefree part. Our proof gives $k=cL$ with $c=(r+d)/4$ and $L$ an odd positive integer. It does not assert that $L$ can be taken to be one. The universal existence of the rational minimum on $T$, the stronger numerical upper bound in Theorem A, the full admissibility and lattice arguments of Sections 5 and 6, the formula in Theorem C, and the remaining example searches are outside this library. This is a partial formalization of the paper.
 
 ## Exact examples
 
@@ -78,7 +89,7 @@ For a separate serial check, [verify.py](verify.py) uses Python 3.10 or later, G
 python verify.py --replay
 ```
 
-Pass `--lean /path/to/lean --packages /path/to/.lake/packages` to select another local installation of the pinned tools and dependencies. For a faster audit of existing objects after a successful Lake build, add `--built .lake/build/lib/lean`. This option skips compilation and requires objects corresponding to the current source. On Windows the script waits for a memory reserve of 5 GiB of available commit and 2 GiB of physical memory. The optional `--wait 300` allows up to five minutes per launch.
+Pass `--lean /path/to/lean --packages /path/to/.lake/packages` to select another local installation of the pinned tools and dependencies. For a faster audit of existing objects after a successful Lake build, add `--built .lake/build/lib/lean`. This option skips compilation and requires objects corresponding to the current source. On Windows the script waits for a memory reserve of 5 GiB of available commit and 2 GiB of physical memory. The optional `--wait 300` allows up to five minutes per launch. On a shared Windows host, `--shared-windows` additionally checks for 8500 MiB of available commit and fewer than two active Lean or leanchecker processes using Windows PowerShell.
 
 The audit permits only `propext`, `Classical.choice` and `Quot.sound`. It counts explicit source declarations. Compiler-generated auxiliaries are covered by replay at the module level. See the [verification record](Verification.txt) for the local check.
 

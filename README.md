@@ -39,7 +39,7 @@ python build.py
 
 ## Lean verification
 
-[The Lean 4.33.1 supplement](Lean/README.md) proves a main conclusion of Theorem B. For each prime $r\ge7$ there are infinitely many distinct rational square classes of $t\in T$ with $f(t)=f_{\mathbb Q}(t)=r$. Both minima remain $r$ under any positive integral dilation of the steps. This formal proof chooses the plane before the step. It controls one prime divisor of valuation one and leaves the full squarefree part unspecified.
+[The Lean 4.33.1 supplement](Lean/README.md) proves Theorem B, including its prescription of the squarefree part. For each prime $r\ge7$ there are infinitely many distinct rational square classes of $t\in T$ with $f(t)=f_{\mathbb Q}(t)=r$. Both minima remain $r$ under any positive integral dilation of the steps. In the [formal statement of Theorem B](Lean/PlanarCycles/TheoremB.lean) the squarefree part is $2P$ if $r\not\equiv 1\pmod{8}$ and $2pP$ if $r\equiv 1\pmod{8}$. Here $P>r$ is prime and $p$ is a distinct odd prime. The rational minimum already equals $r$ at the squarefree part itself.
 
 The library also proves the three-vector criterion for $t\equiv2\bmod 4$, the lower bound seven on $T$, and infinitely many cases with no lattice walk. See the [proof outline](Lean/Proof.md), [statements selected for checking](Lean/Receipt.lean) and [local verification record](Lean/Verification.txt). Run the instructions from the [Lean project](Lean/README.md) in the `Lean` subdirectory.
 

@@ -1,6 +1,6 @@
 # Proof of prime realization
 
-This is a guide to [Realization.lean](PlanarCycles/Realization.lean). References to sections use the numbering of *Odd coplanar vector cycles in three dimensions*, iis:2612.02141. The construction below replaces the prescribed squarefree part and the neighbor-lattice step of Section 8 with a choice of a cross product. It proves the simultaneous minima, their scaling and the separation of square classes.
+This guide covers two proofs. References to the paper use the numbering of *Odd coplanar vector cycles in three dimensions*, iis:2612.02141. The lower bound in Step 1 is common to both proofs. Steps 2–4 give the cross product construction in [Realization.lean](PlanarCycles/Realization.lean). Step 5 explains the refinement in [TheoremB.lean](PlanarCycles/TheoremB.lean), which prescribes the entire squarefree part.
 
 ## 1. Restrict every competing list
 
@@ -69,8 +69,51 @@ If a competing list had odd length $k<r$, every prime dividing its squarefree no
 
 Finally, [PrimeMinimum.lean](PlanarCycles/PrimeMinimum.lean) chooses the next $P$ larger than the preceding $t$. The new squared norm is divisible by $P$ to exponent one and every preceding value has exponent zero there. Positive square multiples therefore cannot agree. [Realization.lean](PlanarCycles/Realization.lean) converts this separation to a nonsquare ratio in $\mathbb Q$.
 
+## 5. Prescribe the squarefree part
+
+Use the same $d,D,s,c$ as above. The proof of Theorem B has two independent inputs. Their precise interface explains why an odd denominator does not interfere with the squarefree part.
+
+### Arithmetic and geometry
+
+[RefinedSelection.lean](PlanarCycles/RefinedSelection.lean) chooses $m$ odd with $2m\in T$. The small-prime condition from Step 1 holds at $2m$. In particular, if an odd prime $q<r$ makes $-2m$ a square, then $q$ divides a fixed integer between one and seven. We can require a prime $P$ above any given bound, including $r$, and take $m=P$ for $r\not\equiv1\pmod8$ or $m=pP$ for $r\equiv1\pmod8$, with distinct odd primes $p,P$.
+
+Here is how the extra congruences are obtained. In the two-prime case choose $p>r$ in the class $11$ modulo $24$ and in a nonsquare class modulo $r$. Its Jacobi symbols at $3$ and $r$ are both $-1$, so its symbol at $D=3r$ is $1$. Set $a=p$ in this case and $a=1$ otherwise. We now choose $P>\max(a,r)$, also in the class $11$ modulo $24$, with $m=aP$. For every prime $3<q\le r$, prescribe a nonzero residue for $m$ equal to $-2$ if $q\mid D$, and making $-2m$ a nonsquare otherwise. Division by $a$ translates these into reduced classes for $P$. The class of $P$ modulo $3$ already gives the required condition at $3$. The Chinese remainder theorem and Dirichlet's theorem provide $P$ above any additional bound.
+
+Since $m\equiv-2\pmod D$ and $D\equiv3\pmod8$, the Jacobi symbol of $m$ at $D$ equals $1$. Since the symbol of $a$ at $D$ is $1$ and $m=aP$, the symbol of $P$ at $D$ is $1$ as well. Hence each prime factor $z$ of $m$ has symbol $1$ at $D$. Quadratic reciprocity gives $(2D/z)=1$, while $z\equiv3\pmod8$ gives $(-2/z)=1$. Combining the roots modulo the distinct factors gives the two congruences below.
+
+In summary we have $\gcd(m,D)=1$, $D\mid m+2$ and witnesses for
+$$
+w^2\equiv -2\pmod m,\qquad 2x^2\equiv D\pmod m.
+$$
+
+[Perpendicular.lean](PlanarCycles/Perpendicular.lean) uses these hypotheses and $D\equiv3\pmod8$ to produce integer vectors $n,e$ and an odd positive integer $L$ with
+$$
+|n|^2=D,\qquad n\cdot e=0,\qquad |e|^2=L^2(2m).
+$$
+
+In detail, two applications of the conic lemma in [ThreeSquares.lean](PlanarCycles/ThreeSquares.lean) give
+$$
+A^2+2B^2=mC^2,\qquad mx^2+2y^2=Dz^2,\qquad Cz\ne0.
+$$
+The vectors $(Ax,Bx+Cy,Bx-Cy)$ and $(2B,-A,-A)$ are perpendicular. Their squared norms are $(Cz)^2D$ and $2mC^2$. The three-square theorem in residue class $3$ modulo $8$ supplies an integral $n$ of squared norm $D$. A reflection sends the first vector to $Cz\,n$ and transports the second vector into the desired plane. When the normals already agree, the identity suffices. Clearing the denominator of the transported vector gives an integral vector. If the scale is even, all three coordinates are even by reduction modulo four. Repeated halving leaves an odd $L$.
+
+### Keep the denominator in the square
+
+Take $k=cL$ and $t=2mk^2$. Both $c$ and $L$ are odd, so $t\in T$. The three vectors and multiplicities from Step 4 give an integer list at $t$ of length $r$. Dividing them by $k$ gives a rational list at $2m$ of the same length.
+
+The lower bound uses the local tests at $2m$. At an odd multiple $v$ of the scale, the squared norm equals $(vk)^2(2m)$. The conic descent in Step 1 applies even to primes dividing $vk$. There is no need to test whether $-L^2(2m)$ is a nonsquare at those primes. Halving and clearing denominators give the remaining lower bounds. [RefinedMinimum.lean](PlanarCycles/RefinedMinimum.lean) proves both minima at $t$ and every positive integer dilation, and the rational minimum at $2m$.
+
+### Separate the square classes
+
+The one-prime and two-prime factorizations give $\operatorname{Squarefree}(2m)$ and $v_P(2m)=1$. Hence
+$$
+v_P(t)=1+2v_P(k).
+$$
+
+This valuation is odd even if $P$ divides $L$. Choosing $P$ above the preceding $t$ gives strict growth and separates the new value from all previous ones, whose valuations at $P$ vanish. The public theorem states both factorizations explicitly, including the squarefree property and the nonsquare ratio of any two different terms. No step requires $L=1$.
+
 ## Sources
 
-* Jonathan Radeck, *Odd coplanar vector cycles in three dimensions*, iis:2612.02141, especially Sections 2–4 and 8. See the [companion repository](https://github.com/JonRad2001/coplanar-odd-cycles). The construction follows the project's working proof sketch *Ebene ungerade Gitterwege* (`Beweisidee.md`, 31 December 2026), by Jonathan Radeck with GPT-6.3 Astra. This outline supplies the argument in English, so the working draft is unnecessary to use or check the library.
+* Jonathan Radeck, *Odd coplanar vector cycles in three dimensions*, iis:2612.02141, especially Sections 2–4 and 8. See the [companion repository](https://github.com/JonRad2001/coplanar-odd-cycles). The cross product construction follows the project's working proof sketch *Ebene ungerade Gitterwege* (`Beweisidee.md`, 31 December 2026), by Jonathan Radeck with GPT-6.3 Astra. This outline supplies the argument in English, so the working draft is unnecessary to use or check the library.
 * Brouwer, Joe and Noble, [*Odd vector cycles in* $\mathbb Z^m$](https://math.colgate.edu/~integers/a5Proc23/a5Proc23.pdf), INTEGERS 24A (2024), pages 2 and 14.
 * Jonathan Radeck, [*Symmetric pentagons and induced cycles in rational three-space*](https://isitsolved.com/journal/2612.02140/symmetric-pentagons-and-induced-cycles-in-rational-three), iis:2612.02140. Adapted Lean arguments come from [TriangleObstruction.lean](https://github.com/JonRad2001/rational-pentagons/blob/8f41c635137b7f8339780b5175a85ea4de44fc74/TriangleObstruction.lean), [ShortCycles.lean](https://github.com/JonRad2001/rational-pentagons/blob/8f41c635137b7f8339780b5175a85ea4de44fc74/ShortCycles.lean) and [RationalFrames.lean](https://github.com/JonRad2001/rational-pentagons/blob/8f41c635137b7f8339780b5175a85ea4de44fc74/RationalFrames.lean). See [NOTICE](NOTICE) for attribution.
