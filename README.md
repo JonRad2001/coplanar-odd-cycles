@@ -37,6 +37,10 @@ python build.py
 
 [build.py](build.py) runs pdfLaTeX three times, checks the log and page count, adds the running heads and page numbers, and writes [Coplanar.pdf](Coplanar.pdf). The diagrams are drawn in TikZ. Two builds with Python 3.13.17, pypdf 7.1.0, ReportLab 5.1.3 and MiKTeX 25.12 gave identical files. Other toolchains may produce different bytes.
 
+## External verification of Theorem B
+
+The [public Lean receipt](https://isitsolved.com/lean/receipts/5c2939e63ef8) reports **ACCEPTED** for [Theorem B](https://github.com/JonRad2001/coplanar-odd-cycles/blob/70ed3fb6715dfe02d1478ec2051a1978fdedc12c/Lean/PlanarCycles/TheoremB.lean) and fifteen other selected declarations. It identifies the [exact commit](https://github.com/JonRad2001/coplanar-odd-cycles/tree/70ed3fb6715dfe02d1478ec2051a1978fdedc12c) and its dependency map. The receipt concerns the Lean statements, including both prescribed squarefree parts. It leaves the full formula in Theorem C and the paper's correspondence to the question in the literature for separate review.
+
 ## Lean verification
 
 [The Lean 4.33.1 supplement](Lean/README.md) proves Theorem B, including its prescription of the squarefree part. For each prime $r\ge7$ there are infinitely many distinct rational square classes of $t\in T$ with $f(t)=f_{\mathbb Q}(t)=r$. Both minima remain $r$ under any positive integral dilation of the steps. In the [formal statement of Theorem B](Lean/PlanarCycles/TheoremB.lean) the squarefree part is $2P$ if $r\not\equiv 1\pmod{8}$ and $2pP$ if $r\equiv 1\pmod{8}$. Here $P>r$ is prime and $p$ is a distinct odd prime. The rational minimum already equals $r$ at the squarefree part itself.
