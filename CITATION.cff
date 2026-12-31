@@ -1,0 +1,25 @@
+cff-version: 1.2.0
+message: "Please cite the accompanying paper. Section 10 identifies the roles of the project lead and AI systems."
+title: "Exact examples for Odd coplanar vector cycles in three dimensions"
+type: software
+authors:
+  - family-names: Radeck
+    given-names: Jonathan
+    website: "https://github.com/JonRad2001"
+repository-code: "https://github.com/JonRad2001/coplanar-odd-cycles"
+date-released: "2026-12-31"
+license: Apache-2.0
+preferred-citation:
+  type: report
+  title: "Odd coplanar vector cycles in three dimensions"
+  authors:
+    - family-names: Radeck
+      given-names: Jonathan
+  year: 2026
+  url: "https://github.com/JonRad2001/coplanar-odd-cycles/blob/main/Coplanar.pdf"
+keywords:
+  - distance graphs
+  - coplanar vectors
+  - odd cycles
+  - rational points
+  - discrete geometry

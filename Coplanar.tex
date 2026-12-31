@@ -1,0 +1,746 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=30mm,top=29mm,bottom=28mm,noheadfoot]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amsthm,mathtools}
+\usepackage{newtxtext,newtxmath}
+\usepackage{microtype,booktabs,tabularx,tikz}
+\usepackage{helvet}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\definecolor{blue}{HTML}{174862}
+\definecolor{sea}{HTML}{096E67}
+\definecolor{ink}{HTML}{152838}
+\definecolor{aside}{HTML}{466072}
+\usepackage[hidelinks,bookmarksopen=true]{hyperref}
+\hypersetup{colorlinks=true,urlcolor=sea,citecolor=blue,linkcolor=blue,
+ pdftitle={Odd coplanar vector cycles in three dimensions},
+ pdfauthor={Jonathan Radeck (project lead), with GPT-6.3 Astra in Codex}}
+\pagestyle{empty}
+\setlength{\parindent}{1.2em}
+\setlength{\parskip}{3.3pt plus 0.6pt minus 0.5pt}
+\linespread{1.108}
+\setlength{\emergencystretch}{1em}
+\setlength{\tabcolsep}{6pt}
+\raggedbottom
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\Z}{\mathbb Z}
+
+\newcommand{\T}{\mathcal T}
+\newcommand{\js}[2]{\left(\frac{#1}{#2}\right)}
+\newcommand{\role}[1]{\par\noindent\textcolor{sea}{\sffamily\bfseries #1}\enspace}
+\newcommand{\scap}[1]{\textcolor{sea}{\sffamily\bfseries\small #1}}
+\newcommand{\parthead}[2]{\clearpage\pdfbookmark[1]{#2}{pg#1}%
+\noindent{\color{sea}\sffamily\bfseries\large #1}\quad
+{\color{blue}\sffamily\bfseries\LARGE #2}\par\nobreak\vspace{6pt}}
+\newcommand{\Note}[1]{\par\noindent{\small\color{aside}#1\par}}
+\newtheoremstyle{ourthm}{8pt}{5pt}{\itshape}{}{\color{blue}\bfseries}{.}{.45em}{}
+\theoremstyle{ourthm}
+\newtheorem{lemma}{Lemma}
+\newtheorem{prop}[lemma]{Proposition}
+\newtheorem{theorem}{Theorem}
+\renewcommand{\thetheorem}{\Alph{theorem}}
+\renewcommand{\proofname}{\textcolor{blue}{Proof}}
+\begin{document}
+\setlength{\abovedisplayskip}{7.5pt plus 2pt minus 1.5pt}
+\setlength{\belowdisplayskip}{7.5pt plus 2pt minus 1.5pt}
+\color{ink}
+\newcommand{\sfpart}{\operatorname{sf}}
+\newcommand{\fq}{f_{\Q}}
+\newcommand{\code}[1]{{\small\texttt{\detokenize{#1}}}}
+\newcommand{\footnotepar}[1]{\par\vfill\Note{#1}}
+
+\pdfbookmark[1]{Main results}{pg1}
+\noindent\scap{DISCRETE GEOMETRY}\hspace{9pt}{\color{aside}\sffamily\small 31 December 2026}
+\par\vspace{6pt}
+{\raggedright\noindent\fontsize{25}{28}\selectfont\bfseries\color{blue}%
+Odd coplanar vector cycles\\
+in three dimensions\par}
+\vspace{7pt}
+\noindent\textbf{Jonathan Radeck}\enspace{\color{aside}Project lead \enspace / \enspace @JonRad2001}\\
+{\small\color{aside}Developed by GPT-6.3 Astra in Codex. Contributions are detailed in Section~10.}
+\vspace{8pt}
+
+\noindent\textbf{Abstract.}
+We study the least odd number of coplanar lattice vectors of a given
+magnitude that sum to zero. A determinant test decides existence in
+Question~2 of Brouwer, Joe and Noble. Among the squared lengths in their set $\T$, the
+least possible answer is seven. Every prime at least seven occurs as the
+minimum in infinitely many rational square classes. Over the rationals
+the minimum always exists on $\T$. At twice an odd prime it has an
+explicit formula in terms of quadratic residues. The key lower bound
+comes from the prime divisors of the squared length of a plane normal
+after square factors are removed.
+
+\role{1\quad The question.}Write $|v|^2=v\cdot v$. Throughout, $t$ is a
+positive integer congruent to $2$ modulo $4$. Following \cite[p.~2]{BJN}, put
+\[
+ \T=\{t\in 4\Z_{\ge0}+2 : v_p(t)\text{ is odd for some odd prime }p\equiv2\pmod3\}.
+\]
+Here $v_p(t)$ is the exponent of $p$ in $t$. Thus $90$ belongs to
+$\T$ and $50$ does not. Write $f(t)$ for the least
+\emph{odd} number of coplanar vectors in $\Z^3$ of squared norm $t$
+summing to zero, with repetitions allowed. Leave $f(t)$ undefined if no
+such list exists. Use $\fq(t)$ for the corresponding minimum in $\Q^3$.
+
+The word \emph{odd} is implicit in Question~2 of \cite[p.~14]{BJN}, as the
+preceding sentence and the example $t=10$ indicate. Without this condition,
+a vector and its negative give the answer two by the three-square theorem.
+Any affine plane containing the list contains its centroid, the origin.
+
+\begin{theorem}\label{thm:test}
+The value $f(t)$ exists exactly when three coplanar lattice vectors of
+squared norm $t$ have distinct reductions modulo two. For $t\in\T$,
+$\fq(t)$ exists and is at least seven. Whenever $f(t)$ also exists,
+\[
+  7\le \fq(t)\le f(t)<\frac{3\sqrt3}{2\sqrt{11}}\,t .
+\]
+\end{theorem}
+
+\begin{theorem}\label{thm:prime}
+For each prime $r\ge7$ there are infinitely many $t\in\T$ in distinct
+rational square classes with $f(t)=\fq(t)=r$. The same equality holds
+at $tu^2$ for every positive odd integer $u$. The squarefree part of $t$
+can be taken to be twice a prime if $r\not\equiv1\pmod8$, and twice a
+product of two distinct primes otherwise.
+\end{theorem}
+
+\noindent When $t=2p\in\T$ with $p$ prime, $f(t)$ is undefined.
+Theorem~C in Section~7 gives $\fq(10)=7$ and $\fq(22)=11$.
+The examples in Sections~4, 7 and~9 yield
+\[
+ f(90)=7,\qquad f(198)=11,\qquad \fq(66)=7<9=f(66).
+\]
+\role{Method.}Sections~2 to~4 prove Theorem~A. Sections~5 and~6
+characterize possible planes and remove denominators. Section~8 proves
+Theorem~B.
+\footnotepar{A rational square class consists of numbers whose pairwise ratios are squares in
+$\Q$. All lengths of cycles in this paper count vectors, including repeated ones.}
+
+\parthead{2}{What a plane forces}
+Take an odd zero sum $v_1+\cdots+v_k=0$ in $\Q^3$ with $|v_i|^2=t$.
+A least common denominator for the three coordinates of any $v_i$ is odd.
+Indeed, an even denominator would give three squared numerators with sum
+zero modulo four, so all three numerators would be even. We may therefore
+reduce the vectors modulo two.
+
+\role{Parity.}Since $t\equiv2\pmod4$, the possible reductions are
+\[
+ (0,1,1),\qquad (1,0,1),\qquad (1,1,0).
+\]
+The three counts have equal parity because the sum vanishes. All three are
+odd. Any two different types are independent modulo two, hence also over
+$\Q$ after lifting. For a coplanar list the span is consequently a plane
+with primitive integral normal $h$ (its coordinates have greatest common
+divisor one). Orthogonality modulo two makes all coordinates of $h$ odd.
+Write
+\begin{equation}\label{eq:D}
+  |h|^2=D\ell^2,\qquad D\text{ squarefree},\qquad D\equiv3\pmod8 .
+\end{equation}
+The last congruence follows from the three odd squares and $\ell$ odd.
+We call $D$ the \emph{squarefree part} of the squared normal length.
+
+\begin{lemma}\label{lem:local}
+For every prime $q\mid D$ we have $q\le k$. Moreover if $t=b^2 T$
+with $b,T$ positive integers, then $-T$ is a square modulo $q$, possibly
+zero. For each odd prime $p\nmid D$ with $v_p(t)$ odd,
+$-D$ is a nonzero square modulo $p$.
+\end{lemma}
+\begin{proof}
+For rational $x,y$ in the plane, $x\times y$ is a rational multiple of $h$.
+Lagrange's identity gives
+\begin{equation}\label{eq:norm}
+ |x|^2|y|^2=(x\cdot y)^2+D Z^2,\qquad Z\in\Q .
+\end{equation}
+In any rational representation $X^2+D Y^2=B$ with $B\in\Z$, both
+denominators are prime to $q$. Indeed, write $a^2+D c^2=Bz^2$ with
+$\gcd(a,c,z)=1$. If $q\mid z$, first $q\mid a$ and then
+$q^2\mid D c^2$, so $q\mid c$ by squarefreeness. This is impossible.
+
+Take $x=v_1$, $y=v_i$ and divide \eqref{eq:norm} by $t^2$. Thus
+$X_i=v_1\cdot v_i/t$ is $\pm1$ modulo $q$. Since $\sum_i X_i=0$,
+$q$ divides a sum of $k$ signs. That integer is odd and has absolute
+value at most $k$. This proves $q\le k$.
+
+Choose $j$ with $q\nmid h_j$ and set $w=h\times e_j$ for the $j$th
+coordinate vector. Then $L=|w|^2\equiv-h_j^2\bmod q$.
+Use \eqref{eq:norm} with $x=w$ and $y=v_1/b$. It gives
+$LT=X^2+D Y^2$, hence $-T\equiv(X/h_j)^2\bmod q$.
+Dividing before reduction is essential if $q\mid b$.
+
+For the last assertion choose $w=h\times a$ with $p\nmid |w|^2$.
+The image of $a\mapsto h\times a$ modulo $p$ has dimension two. If the
+norm vanished there, polarization would put this image inside its
+one-dimensional orthogonal complement. If $-D$ were a nonsquare,
+every nonzero $X^2+D Y^2$ would have even $p$-valuation, by removing
+the common power of $p$ first. This contradicts \eqref{eq:norm} for $w,v_1$.
+\end{proof}
+
+\role{Equality in the first bound.}If $q=k$, the signs must agree.
+Since $X_1=1$, all are positive. As the choice of first step was arbitrary,
+\[
+                 \frac{v_i\cdot v_j}{t}\equiv1\pmod q
+                 \qquad(1\le i,j\le k).
+\]
+Section~9 uses this restriction to distinguish two minima.
+
+\footnotepar{Only the squarefree part is bounded in this way. For instance $h=(1,5,7)$
+has $|h|^2=3\cdot5^2$. The vector $(5,-1,0)$ lies in $h^\perp$ and gives
+a rational triangle there by Lemma~\ref{lem:three} with $n=h/5$.}
+
+\parthead{3}{A finite test on the lattice}
+\role{Why seven is the first possibility.}For $t\in\T$ choose an odd
+prime $p\equiv2\pmod3$ occurring to odd exponent. The value $D=3$ is
+impossible by Lemma~\ref{lem:local}, since $-3$ is a nonsquare modulo $p$.
+Indeed a square root would give a nontrivial cube root of unity.
+For $k\le5$, every prime dividing $D$ is at most five, and the only
+squarefree divisor of $15$ congruent to $3$ modulo eight is $3$.
+Thus $k\ge7$, and in every admissible plane $D\ge11$.
+
+\role{The determinant test.}List the vectors of squared norm $t$ in
+$\Z^3$, grouped by their three parity types. We claim that $f(t)$ exists
+if and only if some choice of one vector from each group gives
+\[
+                     \det(a,b,c)=0 .
+\]
+Necessity follows from Section~2. Conversely no two of $a,b,c$ are
+parallel. Take a primitive normal $h$ to their plane and write
+\[
+ b\times c=\alpha h,\qquad c\times a=\beta h,\qquad
+ a\times b=\gamma h .
+\]
+Primitivity makes all three coefficients integral. Each cross product
+reduces to $(1,1,1)$, so the coefficients are odd. Expanding by minors gives
+$\alpha a+\beta b+\gamma c=0$. Reversing signs as necessary gives an odd
+zero sum of length $|\alpha|+|\beta|+|\gamma|$.
+
+After the sign changes, choose the sign of $h$ so the new coefficients
+are positive. The three endpoints
+lie on a circle of radius $\sqrt t$ centered at the origin. The area of
+their triangle is $(|\alpha|+|\beta|+|\gamma|)|h|/2$, by expanding
+$(b-a)\times(c-a)$ after reorientation. The area is at most
+$3\sqrt3\,t/4$, since it equals $2t\sin A\sin B\sin C$ for the three
+angles and $\log\sin$ is strictly concave. Equality requires an equilateral
+triangle, whose three radius vectors sum to zero. For $t\in\T$ this is
+excluded, and $|h|\ge\sqrt{11}$. This proves the strict upper bound in
+Theorem~\ref{thm:test}.
+
+The test is finite since every coordinate is bounded by $\sqrt t$.
+Once a triple is found, one can search all odd list lengths up to its
+bound, testing rank and sum. Minimizing over triples alone need not give
+the shortest list, as Section~9 illustrates. Once the minimum is known,
+every larger odd length is possible for lists, by adding opposite pairs
+in the same plane.
+
+\begin{prop}\label{prop:prime}
+If $t=2p\in\T$ with $p$ prime, then $f(t)$ is undefined.
+\end{prop}
+\begin{proof}
+Suppose the test succeeds. Let $x,y,z$ be the pairwise dot products.
+They are odd by parity and strictly smaller than $2p$ in absolute value
+by nonparallelism. The Gram determinant gives
+\[
+             t^3+2xyz=t(x^2+y^2+z^2).
+\]
+Thus $p\mid xyz$, so some dot product is $\pm p$. For that pair $a,b$,
+either $|a+b|^2=2p$ or $|a-b|^2=2p$. This gives a triangle,
+which we have excluded.
+\end{proof}
+\role{From lists to cycles.}A minimum odd zero sum gives a simple cycle in any ordering. A repeated
+partial sum before closure would split the list into two nonempty zero
+sums, one odd and shorter. This refers to distinct vertices and permits
+crossings. For general lists the terminology follows \cite[pp.~1--2]{BJN}.
+\footnotepar{Proposition~\ref{prop:prime} gives infinitely many failures of existence,
+one for each odd prime $p\equiv2\pmod3$. It includes $t=10$ in \cite[p.~14]{BJN}.}
+
+\parthead{4}{Three directions suffice for existence}
+\begin{lemma}\label{lem:three}
+Let $e,n\in\Q^3$ satisfy $e\cdot n=0$, $|e|^2=t$ and $|n|^2=R d\equiv3
+\pmod8$, with positive integers $R>d$. Set
+\[
+             s=(R-d)/2,\qquad c=(R+d)/4 .
+\]
+There is a rational coplanar zero sum of length $R$ at squared norm $t$.
+If $e,n$ are integral, there is an integral one at squared norm $c^2t$.
+\end{lemma}
+\begin{proof}
+The residue pairs for $(R,d)$ modulo eight are $(1,3),(3,1),(5,7),(7,5)$.
+Thus $s,c$ are positive odd integers. Since $s^2+Rd=4c^2$, the vectors
+\begin{equation}\label{eq:steps}
+       A=ce,\qquad B=\frac{-se+n\times e}{2},\qquad
+       C=\frac{-se-n\times e}{2}
+\end{equation}
+lie in $n^\perp$, have squared norm $c^2t$ and satisfy
+\[
+              sA+cB+cC=0,\qquad s+2c=R.
+\]
+Divide all steps by $c$ for the rational assertion. In the integral case
+$n$ has three odd coordinates, as its squared norm is $3$ modulo eight.
+The two odd coordinates of $e$ give $n\times e\equiv e\pmod2$,
+so both halves in \eqref{eq:steps} are integral.
+\end{proof}
+
+\role{Existence for every $t$.}The three-square theorem gives an
+integral $e=(a,b,z)$ of squared norm $t$, with $a,b$ odd and $z$ even
+after a permutation. Take $n=(b,z-a,-b)$. It is perpendicular to $e$
+and all its coordinates are odd. Lemma~\ref{lem:three} with
+$R=|n|^2$ and $d=1$ proves existence of $\fq(t)$ and completes
+Theorem~\ref{thm:test}. More generally a rational linear plane containing one
+vector of squared norm $t$ supports such an odd sum precisely when its
+primitive normal has three odd coordinates.
+
+\role{A bound on the scale.}In fact one can take $R\le t+1$. Divide $e$
+by its content to obtain a primitive vector $e_0$. The lattice
+$L=e_0^\perp\cap\Z^3$ has a basis $u,v$ with $u$ shortest nonzero
+and $2|u\cdot v|\le|u|^2$. Indeed $u$ is primitive in $L$, so extend it
+to a basis and subtract a nearest integer multiple of $u$ from $v$.
+A vector $w$ with $w\cdot e_0=1$ completes this basis to one of $\Z^3$,
+so $u\times v=\pm e_0$.
+
+Put $a_0=|u|^2$, $b_0=|v|^2$, $j=|u\cdot v|$ and $t_0=|e_0|^2$.
+Then $t_0=a_0 b_0-j^2\ge3a_0^2/4$, so $1\le a_0\le t_0$ as $t_0\ge2$.
+Modulo two, $u,v$ span $e_0^\perp$ and $(1,1,1)$ belongs to it.
+Choose among $u,v,u\pm v$ an all-odd vector, taking the shorter sign
+for the last pair. Its squared norm is at most
+\[
+ a_0+b_0-2j\le a_0+t_0/a_0\le t_0+1\le t+1 .
+\]
+\noindent Hence $\fq(t)\le t+1$, and $f(c^2t)$ exists for some odd
+$c\le(t+2)/4$.
+
+\role{Two lattice witnesses.}In both rows of the table $c=3$.
+For the first take $e=(0,-1,-3)$ and $n=(5,3,-1)$ in \eqref{eq:steps}.
+For the second take $e=(-2,3,3)$ and $n=(3,1,1)$.
+\begin{center}
+\renewcommand{\arraystretch}{1.12}\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}rccccc@{}}
+\toprule
+$|A|^2$ & $R$ & $s$ & $A$ & $B$ & $C$\\
+\midrule
+$90$  & $7$ & $1$ & $(0,-3,-9)$ & $(-5,8,-1)$ & $(5,-7,4)$\\
+$198$ & $11$ & $5$ & $(-6,9,9)$ & $(5,-13,-2)$ & $(5,-2,-13)$\\
+\bottomrule
+\end{tabular*}
+\end{center}
+\noindent In each case $sA+3B+3C=0$. Dividing the steps by three gives
+rational lists at squared norms $10$ and $22$. Section~7 proves minimality.
+
+\parthead{5}{An arithmetic test for a plane}
+Write $t=2m b^2$ with $m$ odd and squarefree. Rescaling by $b$ gives
+$\fq(t)=\fq(2m)$. For squarefree $D\equiv3\pmod8$, call $D$
+\emph{admissible for $m$} if there are rational $n,e$ with
+\[
+             |n|^2=D,\qquad |e|^2=2m,\qquad n\cdot e=0 .
+\]
+This covers exactly the possible $D$ in \eqref{eq:D}. In one direction
+use $n=h/\ell$ and divide a step by $b$. Conversely, the primitive
+normal parallel to $n$ has squared norm in the class of $D$.
+Use Lemma~\ref{lem:three} with $R=D$ and $d=1$, then scale by $b$.
+
+\begin{prop}\label{prop:test}
+Set $U=\gcd(D,m)$, $V=D/U$ and $M=m/U$.
+Then $D$ is admissible for $m$ if and only if all three tests hold.
+\begin{center}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Prime $q$ dividing & $V$ & $M$ & $U$\\
+\midrule
+Required nonzero square modulo $q$ & $-2m$ & $-D$ & $-2MV$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{prop}
+\begin{proof}
+Fix an integral $n$ of squared norm $D$ by the three-square theorem.
+It is primitive and all its coordinates are odd. Any other rational vector
+$n'$ of this norm can be sent to $n$ by the rational reflection with
+normal $n'-n$ (use the identity if they coincide). Thus we may fix this
+$n$ when testing admissibility.
+
+Choose a primitive integral $u\perp n$ with $|u|^2=2H$, $H$ odd and
+coprime to $D$. To do this, form $n\times w$ with $w\equiv e_1\bmod2$
+and $w\equiv e_j\bmod q$ for each prime $q\mid D$, choosing $q\nmid n_j$
+separately. The Chinese remainder theorem applies coordinatewise.
+The squared norm is $2\bmod4$ and is $-n_j^2\bmod q$.
+Removing the content therefore gives the stated $u$ with
+\begin{equation}\label{eq:H}
+                  \js{H}{q}=\js{-2}{q}\qquad(q\mid D).
+\end{equation}
+For each prime $p\mid H$, the reduction of $u$ is nonzero and isotropic.
+Choose $i$ with $p\nmid u_i$. Then $u$ and $u\times e_i$ form a basis of
+$u^\perp$ modulo $p$, since the latter vector has squared norm $-u_i^2$.
+Writing $n$ in this basis shows that $-D$ is a nonzero square modulo $p$.
+
+The orthogonal basis $u,n\times u$ now gives the criterion
+$2m=2H(x^2+D y^2)$ over $\Q$. Multiplying by $H/2$ gives the equivalent
+equation $X^2+D Y^2=Hm$. Put $B=\sfpart(HM)$, with $\sfpart$ denoting
+the squarefree part. Writing $HM=Bz^2$ and putting $X=Uza$, $Y=zc$ gives
+\begin{equation}\label{eq:diag}
+                         U a^2+V c^2=B .
+\end{equation}
+Here $U,V,B$ are pairwise coprime and squarefree. By the conic criterion
+in Section~6 we need $BU$ square modulo $V$, $BV$ square modulo $U$
+and $-D$ square modulo $B$. For the first two, \eqref{eq:H} gives
+\[
+  \js{BU}{q}=\js{-2m}{q}\ (q\mid V),\qquad
+  \js{BV}{q}=\js{-2MV}{q}\ (q\mid U).
+\]
+In the last test all primes of $H$ already pass, including any shared
+with $M$ that disappeared on removing squares. Every prime of $M$ not
+dividing $H$ still occurs in $B$.
+\end{proof}
+
+\role{Why common primes matter.}At $m=D=35$ the first two columns are
+empty. The third requires $-2$ to be square at $5$ and $7$. It fails
+at both, so $D=35$ is impossible at squared norm $70$.
+
+\parthead{6}{A conic and a lattice argument}
+\role{The conic criterion.}For pairwise coprime positive squarefree
+$A,B,C$, the equation $A x^2+B y^2=C$ has a rational solution exactly
+when $BC,CA,-AB$ are squares modulo $A,B,C$, respectively. This is
+Legendre's theorem on ternary quadratic forms. We recall the short
+argument of \cite[Section~3]{R}. Necessity follows by reducing a
+primitive solution of $A X^2+B Y^2=C Z^2$ at each prime of $ABC$.
+The two terms with unit coefficients cannot both vanish modulo that prime,
+by squarefreeness and primitivity.
+
+For sufficiency, the case $A=B=C=1$ is immediate. Otherwise choose
+$r,s,u$ with $Br^2\equiv C\bmod A$, $Cs^2\equiv A\bmod B$,
+$Au^2\equiv-B\bmod C$. The box
+\[
+  [0,\sqrt{BC})\times[0,\sqrt{AC})\times[0,\sqrt{AB})
+\]
+contains more than $ABC$ integer points since some endpoint is nonintegral.
+Two points agree in the three residues
+$Y-rZ\bmod A$, $Z-sX\bmod B$, $X-uY\bmod C$. Their nonzero
+difference $(X,Y,Z)$ has $F=AX^2+BY^2-CZ^2$ divisible by $ABC$,
+with $-ABC<F<2ABC$. If $F=ABC$, replace the triple by
+\[
+               (XZ+BY,\ YZ-AX,\ Z^2+AB).
+\]
+The new value is $(Z^2+AB)(F-ABC)=0$. In either case we have a
+nonzero solution with $Z\ne0$, and division gives the rational point.
+
+\begin{lemma}\label{lem:neighbor}
+Any finite list in $\Q^3$ whose pairwise dot products, including the
+squared norms, are integers can be carried into $\Z^3$ by one rational
+orthogonal transformation.
+\end{lemma}
+\begin{proof}
+Write the vectors as $x_i/a_i$ with least positive denominators.
+Each $a_i$ is odd. Otherwise $4\mid |x_i|^2$ by integrality of the
+squared norm, forcing all three coordinates of $x_i$ to be even.
+If $a_1>1$, choose a prime $p\mid a_1$. Then $x_1\not\equiv0\bmod p$,
+$p^2\mid |x_1|^2$ and $p\mid x_1\cdot x_i$ for every $i$.
+Following the Kneser neighbor construction \cite[formula~(1.3)]{C}, put
+\[
+ L_0=\{z\in\Z^3:z\cdot x_1\equiv0\bmod p\},\qquad
+ L=L_0+\Z(x_1/p).
+\]
+Since $x_1$ is nonzero modulo $p$, $L_0$ has index $p$ in $\Z^3$.
+It also has index $p$ in $L$, as $x_1/p$ has order $p$ modulo $L_0$.
+Thus $L$ has covolume one and integral inner products.
+
+Such a lattice in dimension at most three has an orthonormal basis.
+Indeed the open ball of radius $\sqrt2$ in dimension $j=2,3$ has
+volume greater than $2^j$. Minkowski's convex body theorem supplies a
+nonzero vector of squared norm less than two, hence one. Its integral
+inner products split off its line as an orthogonal summand. The complement
+again has covolume one, and dimension one is immediate.
+
+In this basis $x_1/p$ and all $x_i$ have integral coordinates.
+The basis is rational since $L\subset\Q^3$. Thus the first denominator
+drops by at least a factor $p$ and none increases. Induct on their product,
+relabeling if necessary.
+\end{proof}
+\noindent In particular an admissible pair $e,n$ in Section~5 can always be chosen
+integral, with both squared norms unchanged.
+\footnotepar{\textbf{Earlier formal results.} In the earlier library \cite{R},
+\href{https://github.com/JonRad2001/rational-pentagons/blob/8f41c635137b7f8339780b5175a85ea4de44fc74/RationalFrames.lean}{\code{BasePrime.frame}}
+provides perpendicular vectors of squared norms $2m$ and a prime
+$P\equiv3\pmod8$, also sufficient for Section~4. The conic lemma is
+\href{https://github.com/JonRad2001/rational-pentagons/blob/8f41c635137b7f8339780b5175a85ea4de44fc74/ShortCycles.lean}{\code{legendre_conic}}.}
+
+\parthead{7}{The rational minimum at twice a prime}
+Fix an odd prime $p$. Call an odd prime $q$ eligible if $-2p$ is a
+square modulo $q$, allowing zero. For $i=3,5,7$ write $a_i$ for the
+least eligible prime congruent to $i$ modulo eight, with an empty
+minimum interpreted as $\infty$.
+
+\begin{theorem}\label{thm:formula}
+For every odd prime $p$,
+\begin{equation}\label{eq:prime}
+                 \fq(2p)=\min\{a_3,\ \max(a_5,a_7)\}.
+\end{equation}
+In particular the answer is prime and never congruent to one modulo eight.
+\end{theorem}
+\begin{proof}
+Every prime factor of $D$ for a cycle of length $k$ is eligible and at
+most $k$ by Lemma~\ref{lem:local}. Their product is $3$ modulo eight.
+If no factor is $3$ modulo eight, the product must involve both residues
+$5$ and $7$, since each has order two and $5\cdot7\equiv3$.
+This proves the lower bound. At least one alternative is finite by Section~4.
+
+Conversely, any squarefree $D\equiv3\pmod8$ with all its prime factors
+eligible is admissible for $p$. To check Proposition~\ref{prop:test},
+use Jacobi symbols and note that
+\[
+  \js{-2}{D}=1,\qquad
+  \js{p}{q}=\js{-2}{q}\quad(q\mid D,\ q\ne p).
+\]
+If $p\nmid D$, the test at primes of $D$ is eligibility, and the remaining
+test follows by quadratic reciprocity,
+\[
+                 \js{-D}{p}=\js{p}{D}=\js{-2}{D}=1 .
+\]
+If $p\mid D$, put $V=D/p$. The only extra test is that $-2V$ be a
+square modulo $p$. Since $pV\equiv3\pmod4$, reciprocity yields
+\[
+   \js{V}{p}=\js{p}{V}=\js{-2}{V}=\js{-2}{p}.
+\]
+This includes $V=1$ with the usual convention for denominator one.
+
+For the first finite candidate in \eqref{eq:prime}, use $D=a_3$ and
+$(R,d)=(a_3,1)$ in Lemma~\ref{lem:three}. For the second, use
+$D=a_5a_7$ and take $R,d$ to be the larger and smaller factor.
+This realizes each finite candidate.
+\end{proof}
+
+\role{Two small inputs.}For $p=5$ the primes $5$ and $7$ are eligible,
+since $-10$ reduces to $0$ and $4$, whereas $3$ fails. This gives
+$\fq(10)=7$. For $p=11$, the residues of $-22$ at $3,5,7$ are $2,3,6$,
+all nonsquares, while $11$ itself is eligible. Thus $\fq(22)=11$.
+
+\role{The scale is explicit.}For a minimizing pair $(R,d)$ above,
+Lemma~\ref{lem:neighbor} gives integral $e,n$ of squared norms $2p,D$.
+At $c=(R+d)/4$, Lemma~\ref{lem:three} and rational scaling give
+\[
+                f(2pc^2)=\fq(2pc^2)=\fq(2p).
+\]
+\noindent Both examples have $c=3$. In the notation of Section~4 this gives
+\[
+       f(90)=\fq(90)=\fq(10)=7,\qquad
+       f(198)=\fq(198)=\fq(22)=11.
+\]
+At the original squared norms $10$ and $22$, Proposition~\ref{prop:prime}
+rules out lattice lists of every odd length.
+\footnotepar{In general $\fq(t)$ is the least defined $f(tu^2)$ as $u$ ranges
+over positive odd integers. Clear the odd denominators of a shortest rational
+list for one inequality, and divide any lattice list at $tu^2$ by $u$ for the other.}
+
+\parthead{8}{Prescribing the minimum}
+We prove Theorem~\ref{thm:prime} with explicit control of the squarefree
+part. Fix a prime $r\ge7$, put $D=dr$ and choose $d$ as follows.
+\begin{center}
+\renewcommand{\arraystretch}{1.1}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+$r\bmod8$ & $1$ & $3$ & $5$ & $7$\\
+\midrule
+$d$ & $3$ & $1$ & $7$ & $5$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\noindent Then $r>d$, $D$ is squarefree and $D\equiv3\pmod8$. We will
+find infinitely many squarefree $m$ with $2m\in\T$, $D$ admissible and
+\begin{equation}\label{eq:avoid}
+     \js{-2m}{q}=-1\qquad\text{for every odd prime }q<r,\quad q\nmid D .
+\end{equation}
+For $k<r$ the only possible prime factors of a squared normal's squarefree
+part would then divide $d$, by Lemma~\ref{lem:local}. The only divisor
+of any listed $d$ congruent to three modulo eight is $3$ when $d=3$.
+Section~3 excludes it. Thus $\fq(2m)\ge r$.
+
+\role{One prime if $d\ne3$.}Take $m=p$ prime, $p>r$. Impose
+\eqref{eq:avoid} and require $-2p$ to be a nonzero square at every
+prime dividing $D$. Each condition allows a nonzero residue for $p$ at
+its own prime. At $3$ the nonsquare condition says $p\equiv2\pmod3$.
+Choose one such class at each prime, combine them by the Chinese remainder
+theorem and apply Dirichlet's theorem. For every resulting prime $p>r$,
+$2p\in\T$ and admissibility follows from Section~7.
+
+\role{Two primes if $d=3$.}Here $r\equiv1\pmod8$.
+Take $m=pP$ with distinct primes $p,P>r$, both $2$ modulo three and
+both nonsquares modulo $r$. At every other odd prime $q<r$ take
+$p\equiv1\bmod q$ and $-2P$ a nonsquare modulo $q$. Again these are
+reduced classes. Fix one such $p$ and vary $P$ by Dirichlet's theorem.
+Then $-2m$ is square at $3$ and $r$, since $m\equiv1\pmod3$ and
+$\js{-2}{r}=1$. For $z=p,P$, reciprocity gives
+\[
+           \js{-D}{z}=\js{z}{3}\js{z}{r}=(-1)(-1)=1.
+\]
+Thus Proposition~\ref{prop:test} applies, and \eqref{eq:avoid} holds.
+
+\role{Return to the lattice.}In both cases choose an integral pair
+$e,n$ by Lemma~\ref{lem:neighbor}. With $c=(r+d)/4$,
+Lemma~\ref{lem:three} gives the reverse inequality and, for all odd $u>0$,
+\[
+      \fq(2m)=\fq(2mc^2u^2)=f(2mc^2u^2)=r .
+\]
+The squarefree part is $2m$ throughout, and the chosen $m$ are distinct.
+This proves Theorem~\ref{thm:prime}.
+\role{Examples.}The following pairs satisfy \eqref{eq:avoid} directly,
+as well as $|n|^2=dr$, $|e|^2=2m$ and $e\cdot n=0$.
+\begin{center}
+\renewcommand{\arraystretch}{1.05}\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}rrrccrr@{}}
+\toprule
+$r$ & $d$ & $m$ & $n$ & $e$ & $c$ & $2mc^2$\\
+\midrule
+$7$ & $5$ & $17$ & $(1,3,5)$ & $(0,-5,3)$ & $3$ & $306$\\
+$11$ & $1$ & $71$ & $(1,1,3)$ & $(6,9,-5)$ & $3$ & $1278$\\
+$13$ & $7$ & $41$ & $(1,3,9)$ & $(3,8,-3)$ & $5$ & $2050$\\
+$17$ & $3$ & $23\cdot107$ & $(1,1,7)$ & $(17,67,-12)$ & $5$ & $123050$\\
+\bottomrule
+\end{tabular*}
+\end{center}
+\noindent In the last row $f(123050)=17$. Theorem~\ref{thm:formula} rules out
+this rational minimum with just one odd prime in the squarefree part.
+
+\parthead{9}{When a fourth direction helps}
+The following two lists are given by their four steps and multiplicities.
+In each column $h$ is a normal. The diagrams trace the sums in angular
+order, with a dot at each vertex and the common step length scaled to one.
+\begin{center}
+\renewcommand{\arraystretch}{1.05}\small
+\begin{tabular}{@{}crl@{\hspace{20mm}}rl@{}}
+\toprule
+&\multicolumn{2}{c}{$t=30,\ h=(1,1,3)$}&
+\multicolumn{2}{c}{$t=66,\ h=(1,3,5)$}\\
+\midrule
+$a$ & $4$ & $(1,5,-2)$   & $3$ & $(8,-1,-1)$\\
+$b$ & $3$ & $(2,-5,1)$   & $3$ & $(-5,-5,4)$\\
+$c$ & $3$ & $(-5,-1,2)$  & $2$ & $(-1,7,-4)$\\
+$d$ & $1$ & $(5,-2,-1)$  & $1$ & $(-7,4,-1)$\\
+\bottomrule
+\end{tabular}
+\par\medskip
+\begin{tikzpicture}[x=1.02cm,y=1.02cm,font=\small]
+\draw[blue,line width=1.1pt] (0,0)--node[below]{$4a$}(4,0)
+ --node[right=2pt]{$3c$}(2.6,2.65330)--node[above left]{$3b$}
+ (.1,.99499)--node[left]{$d$}cycle;
+\foreach \x/\y in {0/0,1/0,2/0,3/0,4/0,3.53333/.88443,3.06667/1.76887,
+ 2.6/2.65330,1.76667/2.10053,.93333/1.54776,.1/.99499}
+ {\fill[sea] (\x,\y) circle [radius=2.1pt];}
+\begin{scope}[xshift=7.1cm]
+\draw[blue,line width=1.1pt] (0,0)--node[below]{$3a$}(3,0)
+ --node[right]{$2c$}(2.66667,1.97203)--node[above right]{$d$}
+ (1.77273,2.42021)--node[above left]{$3b$}cycle;
+\foreach \x/\y in {0/0,1/0,2/0,3/0,2.83333/.98601,2.66667/1.97203,
+ 1.77273/2.42021,1.18182/1.61348,.59091/.80674}
+ {\fill[sea] (\x,\y) circle [radius=2.1pt];}
+\end{scope}
+\end{tikzpicture}
+\end{center}
+\noindent Both sums vanish by inspection. At $t=30$ a shorter odd list
+would force $D=3$ or $35$ by Section~2. The former is excluded on $\T$,
+the latter by $-30\equiv5\bmod7$. Thus $\fq(30)=f(30)=11$.
+
+\role{Nine on the lattice, seven over the rationals.}At $t=66$, take
+$e=a$, $n=h$ in Lemma~\ref{lem:three} with $R=7$, $d=5$. This proves
+$\fq(66)=7$. Suppose seven lattice steps existed. Then $D=35$.
+For any chosen step $v$ and each of the other six steps $w$, put
+$x=v\cdot w$. We have
+\[
+             x^2+35y^2=66^2,\qquad y\in\Z,
+\]
+because $v\times w$ is an integral multiple of the primitive normal.
+In the sign argument of Lemma~\ref{lem:local} at $7$, all seven signs
+agree with $v\cdot v/66=1$. Since $7\nmid66$, the congruence
+$x/66\equiv1\bmod7$ gives $x\equiv66\bmod7$.
+Checking $0\le |y|\le11$ leaves
+\[
+ x\in\{-46,-39,-11,59,66\},\qquad (66-x)/7\in\{16,15,11,1,0\}.
+\]
+Since $\sum_w x=-66$, the six values of $(66-x)/7$ sum to $66$.
+Between four and six are at least $11$. For each such count $j$,
+start at $11j$, add $4$ or $5$ for each replacement by $15$ or $16$,
+and use at most $6-j$ ones. This gives exactly
+\[
+ (16,16,16,16,1,1),\quad (16,16,11,11,11,1),\quad (11,11,11,11,11,11).
+\]
+No zero occurs, so no step repeats since $v$ was arbitrary. Yet every
+row repeats a value at least three times. A line $v\cdot w=x$ in the
+plane meets the circle in at most two points. This proves $f(66)=9$.
+
+\role{Scaling once more.}The rational seven-step construction here
+has $c=3$ in \eqref{eq:steps}. Thus the same square class gives
+$f(594)=7$. In particular multiplication of $t$ by an odd square can
+strictly decrease an existing lattice minimum.
+\footnotepar{The shortest odd sums supported on three unoriented lines have lengths
+$21$ and $25$, respectively. Section~10 describes the finite check of this separate fact.}
+
+\parthead{10}{Scope, checks and sources}
+\role{Relation to earlier work.}The normal condition $|h|^2=3\ell^2$
+for triangles appears in Ionascu \cite[Proposition~2 and Theorem~4]{I}.
+See also Noble \cite[Theorem~6]{N} for the rational triangle criterion.
+For $t\in\T$, the earlier study \cite[Theorem~A]{R} constructs a
+five-cycle in rational three-space. Section~3 here implies that every
+such pentagon is noncoplanar. The unrestricted integral question in
+\cite[Conjecture~1]{BJN} is separate.
+
+\role{Checking the examples.}Run
+\href{https://github.com/JonRad2001/coplanar-odd-cycles/blob/HEAD/check.py}{\code{python check.py}}
+with Python~3.10 or later. Only the standard library is needed.
+For the lattice search, keep one step from each pair $\{a,-a\}$ and enumerate coplanar triples
+of distinct parity types. For each triple, divide the coefficients in
+Section~3 by their gcd and sum their absolute values. After removing
+opposite pairs, every relation on the three lines is an integer multiple
+of this primitive one.
+
+In each candidate plane, start at the origin and form the set of positions
+after each step using both signs of all available directions. Test for
+returns at odd lengths up to the exhibited length.
+\begin{center}
+\renewcommand{\arraystretch}{1.02}\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
+\toprule
+$t$ & $10$ & $22$ & $30$ & $66$ & $90$ & $198$\\
+\midrule
+Lines & 12&12&24&48&60&60\\
+Coplanar triples of distinct types & 0&0&24&48&120&12\\
+Candidate planes & 0&0&12&24&36&12\\
+Shortest on three lines & none&none&21&25&7&11\\
+$f(t)$ & none&none&11&9&7&11\\
+\bottomrule
+\end{tabular*}
+\end{center}
+
+\noindent For the $2511$ pairs in Section~5 with $m<200$, $D<300$,
+the residue test and direct enumeration of integral perpendicular pairs
+agree in every case ($811$ positive).
+\role{Scope of verification.}This paper gives mathematical proofs.
+The Lean results cited in \cite{R} concern the earlier problem without
+a coplanarity constraint. The full theorems of this paper have not been
+formally verified. The
+\href{https://github.com/JonRad2001/coplanar-odd-cycles}{source repository}
+includes build instructions.
+
+\role{Contributions.}Jonathan Radeck
+(\href{https://github.com/JonRad2001}{@JonRad2001}) leads the project.
+GPT-6.3 Astra in Codex developed the proofs, examples, manuscript and
+checks. Gemini 4 Neon provided independent AI checks of the initial
+prime-value argument and later of the full manuscript, including the
+explicit scale and Theorem~\ref{thm:formula}.
+\renewcommand{\refname}{\color{blue}\sffamily\large References}
+\begin{thebibliography}{BJN}
+\small\setlength{\itemsep}{3pt}
+\bibitem[BJN]{BJN} G.~A. Brouwer, J.~Joe and M.~Noble.
+\href{https://math.colgate.edu/~integers/a5Proc23/a5Proc23.pdf}{\emph{Odd vector cycles in $\Z^m$}}.
+Integers \textbf{24A} (2024), A5. Question~2, p.~14.
+\href{https://doi.org/10.5281/zenodo.11352659}{doi:10.5281/zenodo.11352659}.
+\bibitem[C]{C} G.~Chenevier, with an appendix by O.~Ta\"ibi.
+\href{https://doi.org/10.24033/bsmf.2852}{\emph{Statistics for Kneser $p$-neighbors}}.
+See \href{https://arxiv.org/pdf/2104.06846v2\#page=3}{arXiv:2104.06846v2}, p.~3, formula~(1.3).
+\bibitem[I]{I} E.~J. Ionascu.
+\href{https://cs.uwaterloo.ca/journals/JIS/VOL10/Ionascu/ionascu2.html}{\emph{A parametrization of equilateral triangles having integer coordinates}}.
+Journal of Integer Sequences \textbf{10} (2007), 07.6.7.
+\bibitem[N]{N} M.~Noble.
+\href{https://math.colgate.edu/~integers/s9/s9.pdf}{\emph{Isosceles triangles in $\Q^3$}}.
+Integers \textbf{18} (2018), A9, p.~6.
+\bibitem[R]{R} J.~Radeck.
+\href{https://isitsolved.com/journal/2612.02140/symmetric-pentagons-and-induced-cycles-in-rational-three}{\emph{Symmetric pentagons and induced cycles in rational three-space}}.
+Is it solved?, iis:2612.02140 (2026).
+\href{https://github.com/JonRad2001/rational-pentagons/tree/8f41c635137b7f8339780b5175a85ea4de44fc74}{Source at revision \code{8f41c63513}}.
+\end{thebibliography}
+\end{document}
