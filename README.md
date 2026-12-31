@@ -1,6 +1,6 @@
 # Odd coplanar vector cycles in three dimensions
 
-[Preprint v1](Coplanar.pdf) · 31 December 2026 · [LaTeX source](Coplanar.tex)
+[Preprint v1](Coplanar.pdf) · [Cite iis:2612.02141](https://isitsolved.com/journal/2612.02141/odd-coplanar-vector-cycles-in-three-dimensions) · [Lean proofs](Lean/README.md) · 31 December 2026 · [LaTeX source](Coplanar.tex)
 
 Led by [Jonathan Radeck](https://github.com/JonRad2001)
 
@@ -37,6 +37,12 @@ python build.py
 
 [build.py](build.py) runs pdfLaTeX three times, checks the log and page count, adds the running heads and page numbers, and writes [Coplanar.pdf](Coplanar.pdf). The diagrams are drawn in TikZ. Two builds with Python 3.13.17, pypdf 7.1.0, ReportLab 5.1.3 and MiKTeX 25.12 gave identical files. Other toolchains may produce different bytes.
 
+## Lean verification
+
+[The Lean 4.33.1 supplement](Lean/README.md) proves a main conclusion of Theorem B. For each prime $r\ge7$ there are infinitely many distinct rational square classes of $t\in T$ with $f(t)=f_{\mathbb Q}(t)=r$. Both minima remain $r$ under any positive integral dilation of the steps. This formal proof chooses the plane before the step. It controls one prime divisor of valuation one and leaves the full squarefree part unspecified.
+
+The library also proves the three-vector criterion for $t\equiv2\bmod 4$, the lower bound seven on $T$, and infinitely many cases with no lattice walk. See the [proof outline](Lean/Proof.md), [statements selected for checking](Lean/Receipt.lean) and [local verification record](Lean/Verification.txt). Run the instructions from the [Lean project](Lean/README.md) in the `Lean` subdirectory.
+
 ## Scope
 
-The [earlier study](https://isitsolved.com/journal/2612.02140/symmetric-pentagons-and-induced-cycles-in-rational-three) treats rational cycles without a coplanarity constraint. Its Lean results concern that problem. This preprint gives mathematical proofs and finite computational checks. Its full theorems have not been formally verified. Section 10 details the contributions of GPT-6.3 Astra in Codex and the additional AI checks by Gemini 4 Neon.
+The [earlier study](https://isitsolved.com/journal/2612.02140/symmetric-pentagons-and-induced-cycles-in-rational-three) treats rational cycles without a coplanarity constraint. Its Lean results concern that problem. The [preprint](Coplanar.pdf) and its finite checks stand as released. The formal supplement covers [selected results](Lean/README.md) and leaves several statements open in Lean, including the complete formula of Theorem C. Section 10 details the contributions of GPT-6.3 Astra in Codex and the additional AI checks by Gemini 4 Neon.

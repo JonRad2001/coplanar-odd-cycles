@@ -1,0 +1,23 @@
+Odd coplanar vector cycles in three dimensions
+Jonathan Radeck, 2026. Integrated Lean formalization prepared with GPT-6.3 Astra.
+
+This project adapts portions of TriangleObstruction.lean, ShortCycles.lean
+and RationalFrames.lean and uses the pinned dependency manifest and the
+toolchain specification from https://github.com/JonRad2001/rational-pentagons
+at 8f41c635137b7f8339780b5175a85ea4de44fc74, Apache License 2.0.
+
+PlanarCycles/Prime.lean uses the triangle obstruction with separate definitions
+for vector lists. PlanarCycles/ThreeSquares.lean adapts the conic argument,
+modular roots and orthogonal frame to prove an integral three-square
+representation by descent. See the source headers for details.
+
+The following notice accompanied the original project. The filenames in
+this notice refer to that repository.
+
+Symmetric pentagons and induced cycles in rational three-space
+Project initiated and owned by Jonathan Radeck (@JonRad2001), 2026.
+
+This work was prepared with GPT-6.3 Astra and Claude Opus 5.6.
+See CONTRIBUTIONS.md and Sources.md for the division of work and prior results.
+The formalization uses Lean 4 and Mathlib. Original works credited in the
+references remain subject to their own terms.

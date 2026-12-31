@@ -1,0 +1,8 @@
+.lake/
+.check/
+*.olean
+*.olean.*
+*.ilean
+*.ir
+__pycache__/
+.verify-*/

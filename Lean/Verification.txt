@@ -1,0 +1,34 @@
+Odd coplanar vector cycles in three dimensions
+Local verification on 31 December 2026 UTC
+
+The 15 library modules were compiled from source with Lean and separately
+with Lake. Both runs passed the two axiom reports and kernel replay.
+
+Offline Lake check
+  The project build directory started empty. Lake used local copies of
+  the nine pinned dependency trees and their compiled objects through
+  --packages. No dependency was fetched or rebuilt.
+  LEAN_NUM_THREADS=1, --no-cache, --wfail
+  Per-module targets built in import order, one at a time.
+  lake build              Build completed successfully (3711 jobs).
+  lake --no-build build   All targets up-to-date (3711 jobs).
+
+Serial audit of the Lake objects
+  python verify.py --built .lake/build/lib/lean --replay
+  The local run additionally selected the toolchain and dependency paths
+  and allowed a wait for available memory.
+
+Lean 4.33.1  Mathlib 0df444a360eaa60ab8c11dca51a86af692955474
+Dependency revisions checked 9
+Source and configuration SHA256 (UTF-8, LF) c7495eae5e297538f18131e698780224e325a671c0b44f688c057515279f78c0
+Library modules 15 (existing objects)
+Audit 213 PASS
+Receipt 16 PASS
+Axioms used Classical.choice, Quot.sound, propext
+leanchecker 15 modules PASS
+PASS 213 explicit declarations including 175 theorems
+
+The digest covers the Lean sources, both reports' source files,
+lakefile.toml, lean-toolchain and lake-manifest.json. The replay covers
+the project modules with dependencies imported from cache. For a fresh
+serial compilation and replay, run python verify.py --replay.
