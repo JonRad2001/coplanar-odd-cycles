@@ -1,13 +1,15 @@
 cff-version: 1.2.0
-message: "Please cite the accompanying paper. Section 10 identifies the roles of the project lead and AI systems."
-title: "Exact examples for Odd coplanar vector cycles in three dimensions"
+message: "Cite the 2026 preprint for Theorems A, B and C. Cite the January 2027 supplement for composite parameters and the extended Lean proofs. See Supplement.bib for the latter and README.md for AI credits."
+title: "Odd coplanar vector cycles in three dimensions. Lean proofs and worked examples"
 type: software
 authors:
   - family-names: Radeck
     given-names: Jonathan
     website: "https://github.com/JonRad2001"
 repository-code: "https://github.com/JonRad2001/coplanar-odd-cycles"
-date-released: "2026-12-31"
+version: "supplement-20270101"
+date-released: "2027-01-01"
+url: "https://github.com/JonRad2001/coplanar-odd-cycles/releases/tag/supplement-20270101"
 license: Apache-2.0
 preferred-citation:
   type: report
@@ -16,7 +18,7 @@ preferred-citation:
     - family-names: Radeck
       given-names: Jonathan
   year: 2026
-  url: "https://github.com/JonRad2001/coplanar-odd-cycles/blob/main/Coplanar.pdf"
+  url: "https://isitsolved.com/journal/2612.02141/odd-coplanar-vector-cycles-in-three-dimensions"
 keywords:
   - distance graphs
   - coplanar vectors

@@ -1,5 +1,5 @@
 Odd coplanar vector cycles in three dimensions
-Jonathan Radeck, 2026. Integrated Lean formalization prepared with GPT-6.3 Astra.
+Jonathan Radeck, 2026 and 2027. Integrated Lean formalization prepared with GPT-6.3 Astra in Codex.
 
 This project adapts portions of TriangleObstruction.lean, ShortCycles.lean
 and RationalFrames.lean and uses the pinned dependency manifest and the

@@ -1,37 +1,53 @@
 Odd coplanar vector cycles in three dimensions
-Theorem B including the squarefree part
-Local verification on 31 December 2026 UTC
+Lean supplement and addendum, 1 January 2027 UTC
 
-Theorem and signature
-  PlanarCycles.theorem_B in PlanarCycles.TheoremB
-  Only hypotheses on r are Nat.Prime r and 7 ≤ r.
-  Lean checked the integrated proof directly and in a fresh Lake build.
+Public results in the PlanarCycles namespace
+  theorem_A              Lattice criterion and bounds
+  rational_existence     Rational walks at every positive t = 2 mod 4
+  theorem_B              Realization in infinitely many square classes
+  theorem_C_formula      Rational minimum at twice an odd prime
+  composite_unbounded_gap_infinite
+                         No uniform error bound for the expression at 5P
+  composite_exact_minimum
+                         Prescribed prime minima 11 or 19 mod 40 at 10P
+  composite_counterexample, composite_minimum_19, composite_minimum_59
+                         Explicit rational minima 11, 19, 59
 
-Offline Lake check
-  The project build directory started empty. Lake used local copies of
-  the nine pinned dependency trees and their compiled objects through
-  --packages. All 3694 dependency targets were already up to date.
+Local Lake build on Windows
+  The project build directory started empty. Lake used the nine pinned
+  dependency checkouts and their compiled objects through --packages.
   LEAN_NUM_THREADS=1, --no-cache, --wfail
-  Per-module targets built in import order, one at a time.
-  lake build              Build completed successfully (3715 jobs).
-  lake --no-build build   All targets up-to-date (3715 jobs).
+  The first 33 submodules built in import order. Their source bytes were
+  unchanged when the remaining seven and the root module were built.
+  All 41 sources match the files in this release.
+  lake build              Build completed successfully (3738 jobs).
+  lake --no-build build   All targets up-to-date (3738 jobs).
 
-Serial audit of the Lake objects
+Local verification of those Lake objects
   python verify.py --built .lake/build/lib/lean --replay
-  The local run additionally selected the toolchain and dependency paths
-  and used --shared-windows with a wait for available memory.
+  The local run selected the pinned dependencies with --packages and
+  allowed up to 600 seconds per launch for available memory.
 
 Lean 4.33.1  Mathlib 0df444a360eaa60ab8c11dca51a86af692955474
 Dependency revisions checked 9
-Source and configuration SHA256 (UTF-8, LF) 6a9e303a1665751b0f21140ca522f481746df0e4e26d7d9bbe3b50f838b636f2
-Library modules 19 (existing objects)
-Audit 243 PASS
+Source and configuration SHA256 (UTF-8, LF) 088b5096aee908e732af2033645b060e8104c50e38372454b63958c3657ee51e
+Library modules 41 (existing objects)
+Audit 361 PASS
 Receipt 16 PASS
+ReceiptC 16 PASS
 Axioms used Classical.choice, Quot.sound, propext
-leanchecker 19 modules PASS
-PASS 243 explicit declarations including 202 theorems
+leanchecker 41 modules PASS
+PASS 361 explicit declarations including 312 theorems
 
-The digest covers the Lean sources, both reports' source files,
-lakefile.toml, lean-toolchain and lake-manifest.json. The replay covers
-the project modules with dependencies imported from cache. For a fresh
-serial compilation and replay, run python verify.py --replay.
+The digest covers the library files, Audit.lean, Receipt.lean,
+ReceiptC.lean, lakefile.toml, lean-toolchain and lake-manifest.json.
+The audit counts explicitly named declarations. The replay uses Lean's
+own kernel to recheck the project modules with cached dependencies.
+
+For a fresh build and replay with local dependencies in .lake/packages,
+run python verify.py --replay from Lean/. See README.md for setup.
+
+The public receipt https://isitsolved.com/lean/receipts/5c2939e63ef8
+covers the earlier selection in Receipt.lean at commit
+70ed3fb6715dfe02d1478ec2051a1978fdedc12c only. The results above are
+local checks. They do not establish priority or constitute peer review.

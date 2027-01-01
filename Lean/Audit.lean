@@ -278,3 +278,165 @@ import PlanarCycles
 
 -- PlanarCycles.TheoremB
 #print axioms PlanarCycles.theorem_B
+
+-- PlanarCycles.CompositeParameter
+#print axioms PlanarCycles.compositeParameter
+#print axioms PlanarCycles.compositeParameter_zero
+#print axioms PlanarCycles.compositeParameter_strictMono
+#print axioms PlanarCycles.compositeParameter_mod
+#print axioms PlanarCycles.compositeParameter_odd
+#print axioms PlanarCycles.five_dvd_compositeParameter
+#print axioms PlanarCycles.compositeParameter_not_prime
+#print axioms PlanarCycles.compositeParameter_inT
+#print axioms PlanarCycles.compositeDirection
+#print axioms PlanarCycles.composite_frame
+#print axioms PlanarCycles.composite_scale
+#print axioms PlanarCycles.composite_scaled_walk
+#print axioms PlanarCycles.composite_upper
+
+-- PlanarCycles.CompositeProgression
+#print axioms PlanarCycles.composite_local_class
+#print axioms PlanarCycles.composite_coprime_210
+#print axioms PlanarCycles.composite_progression
+
+-- PlanarCycles.CompositeExactProgression
+#print axioms PlanarCycles.NegSquare.of_modEq
+#print axioms PlanarCycles.composite_exact_progression
+
+-- PlanarCycles.CompositeSeparation
+#print axioms PlanarCycles.composite_separation_gap
+#print axioms PlanarCycles.composite_block_product
+#print axioms PlanarCycles.composite_ratio_square
+#print axioms PlanarCycles.composite_separation
+
+-- PlanarCycles.ConicWalk
+#print axioms PlanarCycles.transfer_perpendicular
+#print axioms PlanarCycles.rational_walk_of_scaled_frame
+#print axioms PlanarCycles.walk_of_transfer_conic
+
+-- PlanarCycles.PrimeThreshold
+#print axioms PlanarCycles.EligibleBelow
+#print axioms PlanarCycles.PrimeThreshold
+#print axioms PlanarCycles.EligibleBelow.mono
+#print axioms PlanarCycles.PrimeThreshold.mono
+#print axioms PlanarCycles.pair_closed
+#print axioms PlanarCycles.outside_pair
+#print axioms PlanarCycles.primeThreshold_of_factors
+#print axioms PlanarCycles.qwalk_primeThreshold
+#print axioms PlanarCycles.threshold_progression
+#print axioms PlanarCycles.threshold_symbol
+#print axioms PlanarCycles.eligible_three_above
+#print axioms PlanarCycles.primeThreshold_exists
+
+-- PlanarCycles.CompositeExample
+#print axioms PlanarCycles.normal_cross_residue
+#print axioms PlanarCycles.NormalData.eq_thirtyFive_of_short
+#print axioms PlanarCycles.not_negSquare_of_two
+#print axioms PlanarCycles.composite_lower
+#print axioms PlanarCycles.composite_threshold
+#print axioms PlanarCycles.composite_minimum_3330
+#print axioms PlanarCycles.composite_counterexample
+
+-- PlanarCycles.CompositeBound
+#print axioms PlanarCycles.NormalData.eq_thirtyFive_of_small_factors
+#print axioms PlanarCycles.qwalk_large_prime_of_cross_obstruction
+#print axioms PlanarCycles.composite_bound
+
+-- PlanarCycles.CompositeFamily
+#print axioms PlanarCycles.composite_scaled_minimum
+#print axioms PlanarCycles.composite_family
+#print axioms PlanarCycles.infinite_composite_threshold_gap
+
+-- PlanarCycles.SharpBound
+#print axioms PlanarCycles.SharpBound.gram_of_nonneg
+#print axioms PlanarCycles.SharpBound.gram_strict
+#print axioms PlanarCycles.SharpBound.length_sq_le
+#print axioms PlanarCycles.SharpBound.coefficient_bound
+#print axioms PlanarCycles.sharp_construction
+#print axioms PlanarCycles.sharp_minimum
+
+-- PlanarCycles.ThresholdMinimum
+#print axioms PlanarCycles.eligible_of_prime_dvd
+#print axioms PlanarCycles.eligible_pair
+#print axioms PlanarCycles.PrimeThreshold.parameters
+#print axioms PlanarCycles.realize_threshold
+#print axioms PlanarCycles.qwalk_le_iff_primeThreshold_of_eligible_walk
+#print axioms PlanarCycles.theorem_C_of_eligible_walk
+
+-- PlanarCycles.TransferConic
+#print axioms PlanarCycles.TransferConic.combine_roots
+#print axioms PlanarCycles.TransferConic.local_root
+#print axioms PlanarCycles.TransferConic.eligible_root
+#print axioms PlanarCycles.TransferConic.equal_symbols
+#print axioms PlanarCycles.TransferConic.negative_symbol
+#print axioms PlanarCycles.TransferConic.auxiliary_symbol
+#print axioms PlanarCycles.TransferConic.shared_symbol
+#print axioms PlanarCycles.TransferConic.divide_root
+#print axioms PlanarCycles.TransferConic.nonsquare
+#print axioms PlanarCycles.TransferConic.coprime_case
+#print axioms PlanarCycles.TransferConic.shared_case
+#print axioms PlanarCycles.transfer_conic
+
+-- PlanarCycles.CompositeExactUpper
+#print axioms PlanarCycles.CompositeExactUpper.five_symbol
+#print axioms PlanarCycles.CompositeExactUpper.five_conic
+#print axioms PlanarCycles.CompositeExactUpper.multiply_norms
+#print axioms PlanarCycles.composite_exact_upper
+
+-- PlanarCycles.EligibleWalk
+#print axioms PlanarCycles.eligible_walk
+
+-- PlanarCycles.RationalExistence
+#print axioms PlanarCycles.RationalExistence.conic
+#print axioms PlanarCycles.RationalExistence.walk_of_progression
+#print axioms PlanarCycles.rational_prime_lengths
+#print axioms PlanarCycles.rational_prime_lengths_infinite
+#print axioms PlanarCycles.rational_existence
+#print axioms PlanarCycles.rational_existence_inT
+
+-- PlanarCycles.TheoremA
+#print axioms PlanarCycles.minimum_iff_exists_walk
+#print axioms PlanarCycles.theorem_A_of_rational_existence
+#print axioms PlanarCycles.theorem_A
+
+-- PlanarCycles.TheoremC
+#print axioms PlanarCycles.qwalk_le_iff_primeThreshold
+#print axioms PlanarCycles.theorem_C
+
+-- PlanarCycles.PrimeExamples
+#print axioms PlanarCycles.negSquareScan
+#print axioms PlanarCycles.negSquareScan_iff
+#print axioms PlanarCycles.eligibleScan
+#print axioms PlanarCycles.eligibleScan_iff
+#print axioms PlanarCycles.primeScan
+#print axioms PlanarCycles.primeScan_iff
+#print axioms PlanarCycles.qwalk_le_iff_scan
+#print axioms PlanarCycles.minimum_iff_scan
+#print axioms PlanarCycles.qminimum_6
+#print axioms PlanarCycles.qminimum_10
+#print axioms PlanarCycles.qminimum_22
+#print axioms PlanarCycles.qminimum_58
+#print axioms PlanarCycles.qminimum_7522
+
+-- PlanarCycles.PrimeFormula
+#print axioms PlanarCycles.negsquare_iff_integer_root
+#print axioms PlanarCycles.a
+#print axioms PlanarCycles.a_eq_top_iff
+#print axioms PlanarCycles.a_le_iff
+#print axioms PlanarCycles.prime_formula_le_iff
+#print axioms PlanarCycles.prime_formula_eq_iff
+#print axioms PlanarCycles.prime_formula_of_threshold
+#print axioms PlanarCycles.theorem_C_formula
+
+-- PlanarCycles.CompositeExact
+#print axioms PlanarCycles.composite_exact_minimum
+#print axioms PlanarCycles.composite_exact_targets
+
+-- PlanarCycles.CompositeExamples
+#print axioms PlanarCycles.composite_minimum_of_frame
+#print axioms PlanarCycles.composite_minimum_19
+#print axioms PlanarCycles.composite_minimum_59
+
+-- PlanarCycles.CompositeGap
+#print axioms PlanarCycles.composite_unbounded_gap
+#print axioms PlanarCycles.composite_unbounded_gap_infinite

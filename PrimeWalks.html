@@ -1,0 +1,1781 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="color-scheme" content="light">
+<title>Ungerade Wege in einer Ebene | Satz C</title>
+<link rel="icon" href="data:,">
+<style>
+:root{
+ --paper:#fcfcf9; --ink:#152838; --navy:#174862; --sea:#096e67; --muted:#465f6e;
+ --copper:#a74520; --rule:#c9d5d4; --tint:#eef5f2; --serif:Georgia,"Times New Roman",serif;
+ --sans:"Segoe UI",system-ui,-apple-system,Arial,sans-serif;
+ --mono:Consolas,"Liberation Mono","Courier New",monospace;
+}
+*{box-sizing:border-box}
+html{background:var(--paper);color:var(--ink);font:100%/1.53 var(--sans);scroll-padding-top:1rem}
+body,h1,h2,h3,p,figure,dl,dd{margin:0}
+[hidden],html:lang(de) .en,html:lang(en) .de{display:none!important}
+main,body>header,body>footer{max-width:1180px;width:89%;margin:auto}
+a{color:var(--sea);text-underline-offset:.2em;text-decoration-thickness:1px}
+a:hover{text-decoration-thickness:2px}
+button,input{font:inherit;color:inherit;min-width:0;background:transparent;border:0;border-radius:0}
+button,summary,input[type=range]{cursor:pointer;touch-action:manipulation}
+button{line-height:1.2;font-weight:600;min-height:44px;padding:.6rem 1rem}
+button:disabled{cursor:default;color:#748692}
+:focus-visible{outline:3px solid #a84218;outline-offset:4px}
+.sr,.skip:not(:focus){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.skip:focus{position:absolute;background:white;padding:.75rem;z-index:10}
+header,.mast,.languages,.paneltop,.readout,.control,.presets,.field,.inputline,.formula,footer{
+ display:flex;align-items:center
+}
+header,footer,.paneltop,.readout,.formula{justify-content:space-between}
+header{padding:1.2rem 0 1rem;border-bottom:1px solid var(--navy);color:var(--navy)}
+.mast{gap:1.2rem}
+.mast b{font:600 1.22rem var(--serif);letter-spacing:-.02em}
+.mast small{padding-left:1.2rem;border-left:1px solid var(--rule);font-size:.875rem;letter-spacing:.015em}
+.languages{gap:1.2rem}
+.languages button{font-size:.91rem;padding:0;min-width:28px;position:relative;font-weight:500;color:var(--muted)}
+.languages button[aria-pressed=true]{color:var(--sea);font-weight:700}
+.languages button[aria-pressed=true]:after{content:"";position:absolute;bottom:.28rem;left:0;right:0;height:2px;background:currentColor}
+.spread{display:grid;grid-template-columns: minmax(0,39fr) minmax(0,61fr);gap:clamp(2rem,5vw,5.25rem)}
+#example{align-items:center;padding:clamp(2rem,4vw,4rem) 0}
+h1,h2,h3{font-family:var(--serif);font-weight:normal;color:var(--navy);text-wrap:balance}
+h1{font-size:clamp(2.4rem,4.2vw,3.55rem);line-height:1.09;letter-spacing:-.04em}
+h1 em{color:var(--sea);font-weight:bold;font-style:normal;font-variant-numeric:lining-nums}
+h2{font-size:clamp(1.7rem,2.7vw,2.33rem);line-height:1.16;letter-spacing:-.025em}
+h3{font-size:1.24rem;line-height:1.25}
+.lead,p{max-width:62ch}
+.lead{font-size:clamp(1.03rem,1.3vw,1.13rem);line-height:1.59;margin:1.2rem 0 1.8rem;max-width:39ch}
+strong{font-weight:650}
+p+p,h2+p,h3+p,.mathline+p{margin-top:.85rem}
+.math{font-family:var(--serif);font-size:1.12em;font-variant-numeric:tabular-nums lining-nums}
+.mathline{font:1.28rem/1.5 var(--serif);font-variant-numeric:tabular-nums lining-nums;color:var(--navy)}
+.field{justify-content:space-between;gap:.45rem;margin:0 0 .55rem;font-size:.95rem;font-weight:600}
+.field small{font-weight:400;color:var(--muted);font-size:.9em}
+form{max-width:24rem}
+.inputline,.presets{gap:.42rem}
+.presets button,.entry,.back{border:1px solid #9cafb1;border-radius:4px;background:var(--paper)}
+.presets button{min-width:3.05rem;padding:.65rem .82rem;font-variant-numeric:tabular-nums}
+.presets button[aria-pressed=true]{background:var(--navy);color:white;border-color:var(--navy);box-shadow:inset 0 -3px 0 #092d42}
+.presets button:not([aria-pressed=true]):hover,.back:not(:disabled):hover,.entry button:hover{background:#e2eeeb;color:var(--navy)}
+.entry{display:flex;flex:1;align-items:center;min-width:0;gap:0}
+.entry input{padding:0 0 0 .76rem;flex:1;width:3.8rem;height:42px}
+.entry input::placeholder{color:#546d76;opacity:1}
+.entry input:focus{outline:none}
+.entry:focus-within{outline:2px solid var(--sea);outline-offset:1px}
+.entry button{border-left:1px solid var(--rule);padding:0;width:44px;min-height:42px;color:var(--sea)}
+.entry button svg,.control button svg{display:block;margin:auto}
+.entry input::-webkit-calendar-picker-indicator{display:none!important}
+#invalid{font-size:.93rem;margin:.5rem 0 0;color:#9b3319}
+.down{display:inline-flex;align-items:center;gap:.55rem;font-weight:600;margin-top:1.16rem;font-size:.97rem;min-height:44px}
+.down svg{margin-top:3px}
+#walk{min-width:0}
+#sheet{background:var(--tint);padding:.92rem 1.35rem 1.14rem}
+.paneltop,.readout{flex-wrap:wrap;gap:.38rem .9rem;line-height:1.45;font-size:.94rem}
+.paneltop{color:var(--muted)}
+.paneltop .math{color:var(--ink)}
+#countSum{font-size:1.32rem;letter-spacing:.035em;text-align:right}
+#countSum b{font-weight:700}
+.A{color:var(--navy)}.B{color:var(--sea)}.C{color:var(--copper)}
+#diagram{display:block;width:100%;height:clamp(17.75rem,25.8vw,22.4rem);overflow:visible}
+#diagram text{font-family:var(--sans);font-variant-numeric:tabular-nums}
+#diagram .side{font:600 16px var(--sans);letter-spacing:.005em;paint-order:stroke;stroke:var(--tint);stroke-width:6px;stroke-linejoin:round}
+#diagram .node{font-size:12px;font-weight:650}
+#diagram .start{font-size:13px;font-weight:600;paint-order:stroke;stroke:var(--tint);stroke-width:5px}
+#diagram [data-step]{cursor:pointer}
+#diagram [data-step]:hover{fill:rgba(23,72,98,.09)}
+.readout{border-top:1px solid #bdcecc;padding-top:.83rem;color:var(--navy)}
+#position,.coord{font-family:var(--mono);font-size:1rem;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+#position{font-size:1.08rem;font-weight:600}
+#state{font-weight:600;color:var(--sea)}
+.control{gap:1rem;margin-top:1rem;font-variant-numeric:tabular-nums}
+.control label{white-space:nowrap;color:var(--muted);font-size:.94rem}
+.control button{display:inline-flex;gap:.56rem;align-items:center;justify-content:center;color:var(--navy)}
+.control .back{padding:0;min-width:44px}
+.control .back:disabled{opacity:.45}
+.control .next{border-radius:4px;min-width:8rem;background:var(--sea);color:white}
+.control .next:hover{background:#03554f}
+.control input{min-width:0;flex:1;width:10%;height:36px;margin:0;accent-color:var(--sea);padding:0}
+.control input[type=range]{appearance:none;background:transparent}
+.control input::-webkit-slider-runnable-track{height:5px;border-radius:2px;background:linear-gradient(to right,var(--sea) var(--pct),#c8d6d6 var(--pct))}
+.control input::-webkit-slider-thumb{appearance:none;box-sizing:border-box;background:var(--paper);border:4px solid var(--sea);width:20px;height:20px;border-radius:50%;margin-top:-7.5px}
+.control input::-moz-range-track{height:5px;background:#c8d6d6}
+.control input::-moz-range-progress{height:5px;background:var(--sea)}
+.control input::-moz-range-thumb{background:var(--paper);border:4px solid var(--sea);width:12px;height:12px;border-radius:50%}
+.chapter{border-top:1px solid var(--rule);padding:clamp(2.2rem,3.4vw,3rem) 0}
+.chapter .spread{align-items:start}
+.chapter section{min-width:0}
+.chapter p{line-height:1.6}
+.tiny{font-size:.93rem;color:var(--muted)}
+table{width:100%;border-collapse:collapse;font-variant-numeric:lining-nums tabular-nums}
+th{text-align:left;font-size:.91rem;color:var(--muted);font-weight:600}
+th,td{padding:.69rem .5rem .69rem 0;vertical-align:middle;border-bottom:1px solid var(--rule)}
+thead th{padding-top:0;border-bottom:1px solid #89a0a5}
+th:last-child,td:last-child{padding-right:0;text-align:right}
+tbody th,.result{font:1.25rem var(--serif);color:var(--navy);white-space:nowrap}
+#classes th:first-child{width:14%;white-space:nowrap}
+#classes th:nth-child(3){width:23%;text-align:right}
+#classes td:nth-child(3){text-align:right;padding-right:1rem}
+#classes .result{width:17%;font-size:1.13rem}
+#classes .hit{color:var(--sea);font-weight:700}
+#classes .winner .result{font-weight:700;color:var(--sea)}
+.tried{display:flex;flex-wrap:wrap;align-items:center;gap:.18rem .62rem}
+.miss{color:var(--muted);text-decoration:line-through;text-decoration-thickness:1.5px}
+.compact{display:none}
+#rule{color:var(--navy);font-size:1.24rem;margin:.75rem 0}
+sub{font-size:.68em}
+#answer{font-variant-numeric:lining-nums}
+.mathline,.math,.result{font-variant-numeric:lining-nums tabular-nums}
+.miss span,.hit span{font-size:.9em;vertical-align:1px;margin-left:2px}
+.formula{padding:1rem 0 .4rem;gap:.3rem 1rem;flex-wrap:wrap}
+.formula strong{font:600 1.4rem var(--serif);color:var(--sea)}
+#calc{font:1.26rem/1.4 var(--serif);color:var(--navy)}
+#lowerText{color:var(--sea);font-weight:600}
+#vectors tbody th{font-weight:bold}
+#vectors .line{display:inline-block;width:1.55rem;height:3px;margin:0 .55rem .27rem 0;background:currentColor}
+#vectors tfoot td,#vectors tfoot th{border-bottom:0;font-weight:650;color:var(--navy)}
+#vectors tfoot th{text-align:left}
+details{border-top:1px solid var(--rule);margin-top:1.55rem}
+summary{list-style:none;padding:.9rem 0 .55rem;display:flex;justify-content:space-between;align-items:center;gap:1rem;font-weight:600;color:var(--sea);width:100%}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font:1.5rem/1 var(--sans)}
+details[open] summary::after{content:"−"}
+details[open] summary{margin-bottom:.55rem}
+summary:hover{text-decoration:underline;text-underline-offset:.2rem}
+.notes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2rem 4rem;margin:1.15rem 0 1rem}
+.notes p{font-size:.99rem}
+#sequence{margin:.5rem auto 1rem;max-width:46rem}
+#sequence tr[aria-current]{background:var(--tint)}
+#sequence td,#sequence th{text-align:center}
+#sequence th:first-child,#sequence td:first-child{text-align:left;padding-left:.35rem}
+#sequence td:last-child,#sequence th:last-child{text-align:right;padding-right:.35rem}
+#sequence td{padding-top:.4rem;padding-bottom:.4rem}
+#spaceVectors{display:flex;flex-wrap:wrap;column-gap:1.12rem;row-gap:.82rem;padding:.87rem 0;border-block:1px solid var(--rule)}
+#spaceVectors span{white-space:nowrap}
+footer{padding:1.7rem 0 2.5rem;border-top:1px solid var(--navy);gap:.8rem 2rem;flex-wrap:wrap;color:var(--muted);font-size:.91rem}
+footer strong{color:var(--navy)}
+footer p+p{margin-top:.36rem}
+footer a{display:inline-block;max-width:50ch}
+@media(max-width:1110px){
+ main,body>header,body>footer{width:92%}
+ .spread{gap:2rem;grid-template-columns:minmax(0,40fr) minmax(0,60fr)}
+ .control{gap:.64rem}.presets button{padding-inline:.6rem;min-width:2.8rem}
+ .entry input{padding-left:.5rem}
+ #sheet{padding:1rem}
+ #vectors .line{width:1rem;margin-right:.33rem}
+}
+@media(max-width:900px){
+ main,body>header,body>footer{width:91%;max-width:720px}
+ #example,.spread{grid-template-columns:minmax(0,1fr);gap:1.65rem}
+ #example{padding-top:1.9rem}
+ .lead{max-width:59ch;margin:.8rem 0 1.15rem}
+ h1{font-size:clamp(2.1rem,6.3vw,3rem)}
+ h1 br{display:none}
+ #intro{position:relative}
+ #jump{position:absolute;right:0;bottom:0}
+ .chapter{padding:2rem 0}
+ .chapter p{max-width:none}
+ #diagram{height:clamp(15rem,45vw,22rem)}
+ .notes{gap:1.65rem}
+}
+@media(max-width:680px){
+ #example{gap:1.05rem;padding:1.45rem 0 1.8rem}
+ header{padding:.5rem 0}
+ .mast{gap:.72rem}.mast small{padding-left:.72rem;font-size:.78rem}
+ .mast b{font-size:1.07rem}.languages{gap:.55rem}
+ .languages button{font-size:.89rem}
+ .long{display:none}
+ #jump{position:static;margin:.34rem 0 -.5rem;font-size:.93rem}
+ h1 br{display:block}
+ h1{font-size:clamp(2rem,9.3vw,2.76rem)}
+ .lead{font-size:1rem;line-height:1.46;margin:.68rem 0 1rem}
+ #sheet{padding:.72rem .8rem .8rem;margin-inline:-.35rem}
+ #countSum{font-size:1.03rem}
+ .paneltop{font-size:.84rem}
+ #diagram{height:clamp(11.25rem,51vw,18rem)}
+ #diagram .side{font-size:14px}
+ #diagram[data-wide="true"]{height:clamp(12.6rem,56vw,18rem)}
+ .readout{font-size:.88rem;min-height:3.6rem;padding-top:.53rem;gap:.1rem .5rem}
+ .readout #position{font-size:.97rem}
+ .control{gap:.65rem;display:grid;grid-template-columns:44px minmax(0,1fr) auto;margin-top:.7rem}
+ .control label{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+ .control input{width:100%}
+ .control .next{min-width:7rem;font-size:.94rem;padding-inline:.74rem;gap:.36rem}
+ .spread{gap:1.22rem}
+ .notes{grid-template-columns:minmax(0,1fr);gap:1.22rem}
+ h2{font-size:1.77rem}
+ .mathline{font-size:1.16rem}
+ .chapter{padding:1.6rem 0}
+ .coord{font-size:.91rem}
+ th{font-size:.85rem}
+ th,td{padding:.5rem .28rem .5rem 0}
+ #vectors .line{display:none}
+ #vectors td{font-size:clamp(.75rem,3.52vw,.96rem)}
+ #classes td{font-size:.96rem}
+ #classes .math{font-size:.99rem;white-space:nowrap}
+ #classes td:nth-child(3){padding-right:.75rem}
+ #classes thead th:nth-child(3){padding-right:.75rem}
+ #classes .result{font-variant-numeric:lining-nums}
+ .tried{gap:.1rem .38rem}
+ .formula{padding-top:.73rem}
+ #calc,.formula strong{font-size:1.1rem}
+ #rule{font-size:1.1rem}
+ #classes .result{width:18%;font-size:.98rem}
+ footer{padding-bottom:1.7rem}
+}
+@media(max-width:420px){
+ main,body>header,body>footer{width:90%}
+ .mast small{padding-left:.5rem}.mast{gap:.5rem}
+ .presets button{min-width:2.5rem;padding-inline:.5rem}
+ .inputline,.presets{gap:.28rem}
+ .entry input{font-size:1rem}
+ #sheet{margin-inline:-.51rem}
+ #sequence .coord{font-size:.79rem}
+ #vectors th{font-size:.8rem}
+ .paneltop,.paneltop .math{font-size:.88rem}
+ .expanded{display:none}.compact{display:inline}
+}
+@media(max-width:365px){
+ .mast small{display:none}
+ .entry input{font-size:1rem;padding-left:.3rem}
+ .entry input::placeholder{font-size:.84rem}
+ #countSum{letter-spacing:0;font-size:.92rem}
+ .paneltop{gap:.15rem .3rem}.paneltop,.paneltop .math{font-size:.81rem}
+ .paneltop{flex-direction:column;align-items:flex-start}
+ #countSum{font-size:1.05rem}
+ .entry button{width:42px}
+ #vectors .coord{font-size:.71rem}
+}
+@media (forced-colors:active){
+ #diagram{forced-color-adjust:none}
+ button[aria-pressed=true]{outline:2px solid ButtonText}
+ input[type=range]{appearance:auto!important}
+}
+@media print{
+ main,body>header,body>footer{width:100%;max-width:none}
+ .languages,form,.down,.control,.skip{display:none}
+ #example,.spread{grid-template-columns:38fr 62fr;gap:1.3rem}
+ h1{font-size:2rem}h2{font-size:1.45rem}body{font-size:10pt}
+ .lead{font-size:11pt}
+ #diagram{height:185pt}
+ .chapter{padding:1rem 0}
+ figure,table:not(#sequence),.notes,.spread{break-inside:avoid}
+ details:not([open]){display:none}
+ #sheet{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+
+/* The two views share the same projection, playback and coordinate tables. */
+#modes{display:flex;align-items:center;gap:1.55rem}
+#modes button{min-height:44px;padding:.65rem .12rem;font-size:1rem;font-weight:550;position:relative}
+#modes button[aria-pressed=true]{color:var(--sea);font-weight:700}
+#modes button[aria-pressed=true]::after{content:"";position:absolute;left:0;right:0;bottom:.13rem;border-bottom:3px solid currentColor}
+#modes button:hover{color:var(--sea)}
+#gapControls .presets{display:flex;gap:.45rem}
+#gapControls .presets button{flex:auto;font-weight:600;white-space:nowrap;line-height:1.1}
+#gapControls .presets button:last-child{flex-grow:1.6}
+#gapControls{max-width:25rem}
+#gapLead{margin-bottom:1.25rem}
+#seven{display:inline-flex;float:left;align-items:center;justify-content:center;padding:.5rem .85rem;color:var(--sea);border:1px solid var(--sea);border-radius:4px;margin-right:1rem;background:var(--paper)}
+#seven:hover{background:#e2eeeb}
+#gapBound strong,#beyond h3,#gapActual strong{color:var(--sea)}
+#gapBound .reasoning{margin-top:2rem;padding-top:1.7rem;border-top:1px solid var(--rule)}
+#gapActual strong{white-space:nowrap}
+#sieve{max-width:42rem;margin:.9rem 0}
+#sieve th,#sieve td{padding:.32rem .15rem;line-height:1.35}
+#sieve tbody th{font:600 1rem var(--sans)}
+#compare{align-self:center}
+#comparison{font-weight:650;color:var(--navy);margin-bottom:1rem}
+#bars{margin-bottom:1rem}
+.barrow{display:grid;grid-template-columns:9.2rem minmax(0,1fr) 2rem;align-items:center;gap:.8rem;margin:.9rem 0;font-variant-numeric:tabular-nums;color:var(--muted)}
+.barrow.chosen{color:var(--navy);font-weight:700}
+.barrow strong{text-align:right;font-size:1.15rem}
+.track{height:.86rem;background:#e6eeec;position:relative}
+.track::after{content:"";position:absolute;left:calc(100% * 7 / 59);top:-.31rem;bottom:-.31rem;border-left:2px solid #ac4219}
+.track span{background:#688496;display:block;height:100%}
+.chosen .track span{background:var(--sea)}
+#intro::after{content:"";display:block;clear:both}
+.gap #jump{position:static}
+.gap #position{font-size:clamp(.97rem,1.3vw,1.08rem)}
+.gap #vectors .coord{font-size:clamp(.88rem,1.15vw,1rem)}
+.gap #sheet .readout{min-height:4rem}
+.gap #rule{display:none}
+#references a{display:block}
+#references a+a{margin-top:.4rem}
+@media(max-width:1000px){
+  #modes{gap:1rem}
+  #modes button{font-size:.95rem}
+  .gap #vectors .line{display:none}
+}
+@media(max-width:900px){
+  header{flex-wrap:wrap;padding:.55rem 0 0}
+  #modes{order:3;flex:0 0 100%;gap:1.7rem}
+  #modes button[aria-pressed=true]::after{bottom:0}
+  .gap #jump{margin-left:0}
+}
+@media(max-width:680px){
+  #modes button{font-size:.95rem}
+  #seven{margin:.65rem .65rem 0 0;padding:.48rem .7rem;font-size:.92rem}
+  .gap #jump{margin-top:.65rem}
+  #gapControls .presets{gap:.35rem}
+  .gap #vectors .coord{font-size:.84rem}
+  .gap #vectors tbody td{vertical-align:top}
+  .gap #vectors tbody th{vertical-align:top;line-height:1.05}
+  .gap #position{font-size:.93rem}
+  .gap #sheet .readout{min-height:3.85rem}
+  .gap #sequence .coord{font-size:.85rem}
+  .barrow{grid-template-columns:8rem minmax(0,1fr) 1.5rem;gap:.65rem;font-size:.93rem}
+  #sieve{font-size:.94rem}
+  .gap #vectors{table-layout:fixed}
+  .gap #vectors th:first-child{width:2.6rem}
+  .gap #vectors th:nth-child(2){width:3.65rem}
+  .gap #vectors th:nth-child(3){width:34%}
+  .gap #vectors .coord,.gap #sequence .coord,.gap #position{overflow-wrap:anywhere}
+  .gap #countSum{font-size:1rem}
+}
+@media(max-width:420px){
+  #modes{gap:1.16rem}
+  #modes button{font-size:.89rem}
+  .gap #vectors .coord{font-size:.79rem}
+  .gap #vectors th:first-child{width:2.35rem}
+  .gap #vectors th:nth-child(2){width:3.05rem}
+  .gap #position{font-size:.84rem}
+  .gap #sequence .coord{font-size:.81rem}
+  .gap .paneltop{align-items:flex-start;flex-direction:column;gap:.1rem}
+  .gap #sheet .readout{min-height:3.75rem}
+  #gapLead{margin-bottom:.8rem}
+  .barrow{grid-template-columns:7.7rem minmax(0,1fr) 1.35rem;gap:.42rem}
+}
+@media print{#modes,#seven,.presets,.field{display:none}header{padding-bottom:.5rem}}
+
+#vectorList{display:none}
+.productTerm{display:inline-block;white-space:nowrap}
+#scaled{font-size:.95rem;line-height:1.75}
+#gapBound .mathline{font-size:1.2rem}
+.gap #work .coord{overflow-wrap:normal}
+@media(max-width:680px){
+  .gap #vectors{display:none}
+  .gap #vectorList{display:block;margin-bottom:1.1rem}
+  #vectorList .record{display:grid;grid-template-columns:2rem minmax(0,1fr);align-items:baseline;padding:.65rem 0;border-top:1px solid var(--rule)}
+  #vectorList .record:last-child{border-bottom:1px solid var(--rule)}
+  #vectorList dt{font:bold 1.18rem var(--serif)}
+  #vectorList dd{font:clamp(.81rem,3.8vw,1rem)/1.62 var(--mono);letter-spacing:-.025em}
+  #vectorList .partial{color:var(--muted)}
+  #vectorList .vtotal{color:var(--navy);font-weight:bold}
+  .gap #work .coord{font-size:clamp(.8rem,3.75vw,.94rem)}
+  .gap #sequence .coord{overflow-wrap:normal}
+}
+@media(max-width:420px){
+  #vectorList .record{grid-template-columns:1.55rem minmax(0,1fr)}
+  .gap #work .mathline{font-size:1.08rem}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#example"><span class="de">Zum Beispiel</span><span class="en">Skip to example</span></a>
+<header>
+  <div class="mast">
+    <b><span class="de">Diskrete Geometrie</span><span class="en">Discrete geometry</span></b>
+    <small id="gapMark" hidden><span class="de">Zusatz</span><span class="en">Addendum</span></small>
+    <small id="primeMark"><span class="de">Satz C</span><span class="en">Theorem C</span><span class="long"> &nbsp;·&nbsp; § 7</span></small>
+  </div>
+  <div id="modes" role="group" aria-label="Ansicht / View">
+    <button id="primeMode" aria-pressed="true"><span class="de">Primzahlen</span><span class="en">Primes</span></button>
+    <button id="gapMode" aria-pressed="false"><span class="de">Wenn 7 nicht reicht</span><span class="en">When 7 falls short</span></button>
+  </div>
+  <div class="languages" role="group" aria-label="Sprache / Language">
+    <button lang="de" id="de" aria-pressed="true" aria-label="Deutsch">DE</button>
+    <button lang="en" id="en" aria-pressed="false" aria-label="English">EN</button>
+  </div>
+</header>
+<noscript><p>Diese lokale Zeichnung benötigt JavaScript. / This offline diagram needs JavaScript.</p></noscript>
+<main>
+  <section class="spread" id="example" aria-labelledby="heading">
+    <div id="intro">
+      <h1 id="heading" aria-live="polite" aria-atomic="true"></h1>
+      <p class="lead de">Wie viele gleich lange Schritte führen in einer Ebene zurück zum Start? Gesucht ist die kleinste <strong>ungerade</strong> Anzahl. Alle drei Koordinaten jedes Punkts müssen ganze Zahlen oder Brüche sein.</p>
+      <p class="lead en">How many equal steps in one plane bring you back to the start? We want the smallest <strong>odd</strong> number. All three coordinates of every point must be integers or fractions.</p>
+      <div id="gapControls" hidden>
+        <p id="gapLead" class="lead"></p>
+        <div class="field" id="gapLabel">
+          <span><span class="de">Beispiel wählen</span><span class="en">Choose a case</span></span>
+          <span class="math"><i>m</i> = 5<i>P</i></span>
+        </div>
+        <div class="presets" role="group" aria-labelledby="gapLabel">
+          <button type="button" value="0" aria-pressed="true">185</button>
+          <button type="button" value="1" aria-pressed="false">318&#8239;335</button>
+          <button type="button" value="2" aria-pressed="false">128&#8239;888&#8239;735</button>
+        </div>
+        <button id="seven" type="button" class="down"></button>
+      </div>
+      <form id="controls" novalidate>
+        <label class="field" for="prime">
+          <span><span class="de">Primzahl</span><span class="en">Prime</span> <i class="math">p</i></span>
+          <small><span class="de">Ungerade, von 3 bis 4999</span><span class="en">Odd, from 3 to 4999</span></small>
+        </label>
+        <div class="inputline">
+          <div class="presets">
+            <button type="button" value="5" aria-pressed="true">5</button>
+            <button type="button" value="11" aria-pressed="false">11</button>
+            <button type="button" value="3761" aria-pressed="false">3761</button>
+          </div>
+          <div class="entry">
+            <input id="prime" inputmode="numeric" list="primes" autocomplete="off" spellcheck="false" aria-describedby="invalid">
+            <button id="submit" type="submit" aria-label="Primzahl übernehmen">
+              <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M2 10H17M10 3l7 7-7 7" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+            </button>
+          </div>
+        </div>
+        <datalist id="primes"></datalist>
+        <p id="invalid" role="alert" hidden></p>
+      </form>
+      <a href="#bound" id="jump" class="down"><span id="jumpText"></span><svg width="16" height="16" viewBox="0 0 18 18" aria-hidden="true"><path d="M9 1V16M3 10l6 6 6-6" fill="none" stroke="currentColor" stroke-width="1.7"/></svg></a>
+    </div>
+    <figure id="walk" aria-labelledby="walkCaption">
+      <div id="sheet">
+        <figcaption class="paneltop" id="walkCaption">
+          <span><span class="de">Schrittlänge</span><span class="en">Step length</span> <span class="math" id="length"></span></span>
+          <span class="math" id="countSum"></span>
+        </figcaption>
+        <svg id="diagram" role="img" aria-labelledby="figTitle figDesc" xmlns="http://www.w3.org/2000/svg"></svg>
+        <div class="readout" role="status" aria-atomic="true">
+          <span id="position"></span><span id="state"></span>
+        </div>
+      </div>
+      <div class="control">
+        <label id="stepLabel" for="step"></label>
+        <button id="back" class="back" type="button" aria-label="Voriger Schritt">
+          <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M12 2L5 9l7 7" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+        </button>
+        <input type="range" min="0" max="7" step="1" value="7" id="step">
+        <button id="next" class="next" type="button"><span id="nextText"></span>
+          <svg width="17" height="17" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 9h14M10 3l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+        </button>
+      </div>
+    </figure>
+  </section>
+  <section id="gapBound" class="chapter" hidden aria-labelledby="gapTitle" tabindex="-1">
+    <div class="spread">
+      <div>
+        <h2 id="gapTitle"><span class="de">Woher kommt die 7?</span><span class="en">Where does 7 come from?</span></h2>
+        <p id="gapReasons"></p>
+        <p id="expr" class="mathline"></p>
+        <p id="gapActual"></p>
+      </div>
+      <figure id="compare" aria-labelledby="comparison">
+        <figcaption id="comparison"><span class="de">Kleinste ungerade Schrittzahl</span><span class="en">Minimum odd number of steps</span></figcaption>
+        <div id="bars"></div>
+        <p class="tiny de">Der kurze Strich markiert die 7 aus dem Ausdruck. Der Balken endet beim nachgewiesenen Minimum.</p>
+        <p class="tiny en">The short line marks the value 7 from the expression. Each bar ends at the proven minimum.</p>
+      </figure>
+    </div>
+    <div class="notes reasoning">
+      <div>
+        <h3><span class="de">Die zusätzliche Bedingung bei 5</span><span class="en">The additional condition at 5</span></h3>
+        <p class="de">Eine Ebene braucht eine passende Normalenrichtung. Könnten wir mit sieben Schritten zurückkehren, bliebe für den quadratfreien Teil der quadrierten Normalenlänge nur 5 × 7 = 35. Dann müsste auch −14<i>P</i> ein Quadrat modulo 5 sein.</p>
+        <p class="en">A plane needs a suitable normal direction. If seven steps could close the walk, the only possible squarefree part of the squared normal length would be 5 × 7 = 35. This would require −14<i>P</i> to be a square modulo 5 as well.</p>
+        <p id="fiveTest" class="mathline"></p>
+        <p class="de">Quadrate lassen bei Division durch 5 nur die Reste 0, 1 und 4. Damit scheidet 35 aus.</p>
+        <p class="en">Squares leave only 0, 1 or 4 on division by 5. This rules out 35.</p>
+      </div>
+      <div>
+        <h3 id="limitTitle"></h3>
+        <p id="limitText"></p>
+        <p class="de">Der gezeichnete Weg erreicht diese Grenze mit rationalen Koordinaten in einer Ebene. Damit ist das Minimum bestimmt.</p>
+        <p class="en">The walk in the diagram attains this bound using rational coordinates in a single plane. This establishes the minimum.</p>
+        <p class="tiny de">Der Punkt nach sieben Schritten zeigt nur, wo dieser eine Weg steht. Erst der Test für alle Ebenen schließt kürzere ungerade Wege aus.</p>
+        <p class="tiny en">The point after seven steps describes just this walk. The test covering every plane is what rules out shorter odd returns.</p>
+      </div>
+    </div>
+    <details id="primeTable">
+      <summary id="testSummary"></summary>
+      <p class="tiny de">Teste für jede ungerade Primzahl <i>q</i> die Quadrate von 0 bis (q − 1)/2. Die übrigen Zahlen haben dieselben Quadratreste. Ein Treffer bedeutet, dass −10<i>P</i> denselben Rest hat wie ein Quadrat, einschließlich 0.</p>
+      <p class="tiny en">For each odd prime <i>q</i>, square the integers from 0 to (q − 1)/2. The remaining integers give the same residues. A hit means that −10<i>P</i> has the same remainder as a square, including zero.</p>
+      <table id="sieve">
+        <thead><tr>
+          <th scope="col"><i>q</i></th>
+          <th scope="col">−10<i>P</i> mod <i>q</i></th>
+          <th scope="col"><span class="de">Quadrat modulo <i>q</i></span><span class="en">Square modulo <i>q</i></span></th>
+        </tr></thead>
+        <tbody id="sieveRows"></tbody>
+      </table>
+    </details>
+    <details>
+      <summary><span class="de">Wie die Ebene den zweiten Test erzwingt</span><span class="en">How the plane forces the second test</span></summary>
+      <div class="notes de">
+        <div>
+          <h3>Welche Primzahlen kommen infrage?</h3>
+          <p>Für eine ungerade Rückkehr nach <i>k</i> Schritten hat die Ebene einen primitiven ganzzahligen Normalenvektor <i>h</i> mit |<i>h</i>|² = <i>D</i>ℓ². Dabei ist <i>D</i> quadratfrei und hat bei Division durch 8 den Rest 3. Jeder Primteiler <i>q</i> von <i>D</i> ist höchstens <i>k</i>. Das folgt aus dem Paritätsargument und der Summe von Vorzeichen in § 2 des Preprints.</p>
+          <p>Für jeden rationalen Vektor <i>y</i> dieser Ebene mit ganzzahligem |<i>y</i>|² = <i>E</i> muss −<i>E</i> ein Quadrat modulo <i>q</i> sein. Für den eigentlichen Schritt <i>v</i> gilt <i>E</i> = 10<i>P</i>. Unter den Primzahlen bis 7 passen nur 5 und 7. Aus den Produkten 1, 5, 7 und 35 hat allein 35 den Rest 3 modulo 8.</p>
+        </div>
+        <div>
+          <h3>Ein zweiter Vektor in derselben Ebene</h3>
+          <p>Angenommen, <i>D</i> = 35. Das Kreuzprodukt <i>h</i> × <i>v</i> liegt wieder in der Ebene. Für <i>y</i> = (<i>h</i> × <i>v</i>)/(5ℓ) folgt aus der Senkrechtstellung</p>
+          <p class="mathline">|<i>y</i>|² = 35ℓ² · 10<i>P</i> / (25ℓ²) = 14<i>P</i>.</p>
+          <p>Jetzt greift der Test für denselben Primteiler 5 erneut. Wegen <i>P</i> ≡ 37 modulo 210 gilt −14<i>P</i> ≡ 2 modulo 5. Das ist unmöglich. Daher muss <i>D</i> einen weiteren Primteiler <i>q</i> mit 7 &lt; <i>q</i> ≤ <i>k</i> haben, der beim ursprünglichen Test für −10<i>P</i> trifft.</p>
+        </div>
+      </div>
+      <div class="notes en">
+        <div>
+          <h3>Which primes are possible?</h3>
+          <p>For a return in an odd number <i>k</i> of steps, the plane has a primitive integer normal <i>h</i> with |<i>h</i>|² = <i>D</i>ℓ². Here <i>D</i> is squarefree and has remainder 3 modulo 8. Every prime factor <i>q</i> of <i>D</i> is at most <i>k</i>. These facts follow from parity and the sum of signs in Section 2 of the preprint.</p>
+          <p>For any rational vector <i>y</i> in this plane with integer squared length <i>E</i>, the number −<i>E</i> must be a square modulo <i>q</i>. A step <i>v</i> has <i>E</i> = 10<i>P</i>. Only 5 and 7 qualify among primes up to 7. Of the products 1, 5, 7 and 35, only 35 has remainder 3 modulo 8.</p>
+        </div>
+        <div>
+          <h3>A second vector in the same plane</h3>
+          <p>Suppose <i>D</i> = 35. The cross product <i>h</i> × <i>v</i> is in the plane too. Put <i>y</i> = (<i>h</i> × <i>v</i>)/(5ℓ). Perpendicularity gives</p>
+          <p class="mathline">|<i>y</i>|² = 35ℓ² · 10<i>P</i> / (25ℓ²) = 14<i>P</i>.</p>
+          <p>The test now applies again at the same prime factor 5. Since <i>P</i> ≡ 37 modulo 210, we get −14<i>P</i> ≡ 2 modulo 5, an impossibility. Thus <i>D</i> must have a prime factor <i>q</i> with 7 &lt; <i>q</i> ≤ <i>k</i> passing the original test for −10<i>P</i>.</p>
+        </div>
+      </div>
+    </details>
+  </section>
+  <section class="chapter" id="bound" aria-labelledby="boundTitle" tabindex="-1">
+    <div class="spread">
+      <div>
+        <h2 id="boundTitle"></h2>
+        <p id="question"></p>
+        <p id="smallPrime" class="tiny"></p>
+        <p id="lowerText"></p>
+      </div>
+      <div>
+        <table id="classes">
+          <caption class="sr"><span class="de">Erste passende Primzahlen in drei Restklassen</span><span class="en">First eligible primes in three residue classes</span></caption>
+          <thead><tr>
+            <th scope="col"><span class="de">Rest</span><span class="en">Class</span></th>
+            <th scope="col"><span class="de">Primzahlen <i>q</i></span><span class="en">Primes <i>q</i></span></th>
+            <th scope="col"><span class="de">Quadrat</span><span class="en">Square</span></th>
+            <th scope="col"><span class="de">Treffer</span><span class="en">First hit</span></th>
+          </tr></thead>
+          <tbody id="primeTests"></tbody>
+        </table>
+        <div class="formula"><span id="calc"></span><strong id="answer"></strong></div>
+        <p class="tiny de">Für eine Rückkehr nach einer ungeraden Zahl <i>k</i> von Schritten brauchen wir unter den Primzahlen bis <i>k</i> einen Treffer in Klasse 3 oder je einen in den Klassen 5 und 7. Was zuerst gelingt, bestimmt das Minimum.</p>
+        <p class="tiny en">For a return in an odd number <i>k</i> of steps, the primes up to <i>k</i> must include a hit in class 3 or hits in both classes 5 and 7. Whichever happens first gives the minimum.</p>
+      </div>
+    </div>
+    <details id="lowerProof">
+      <summary><span class="de">Warum diese Rechnung für jede Ebene gilt</span><span class="en">Why this bound applies in every plane</span></summary>
+      <div class="mathline" id="rule"><i>f</i><sub>ℚ</sub>(2<i>p</i>) = min(a₃, max(a₅, a₇))</div>
+      <p class="de">Dabei ist aᵢ die erste passende Primzahl mit Rest <i>i</i> bei Division durch 8. Auch ein Quadrat mit Rest 0 zählt als Treffer.</p>
+      <p class="en">Here aᵢ is the first eligible prime with remainder <i>i</i> on division by 8. A square with remainder zero also counts.</p>
+      <div class="notes de">
+        <div>
+          <h3>Die Ebene erzwingt den Rest 3</h3>
+          <p>Seien <i>k</i> ungerade viele Schritte der quadrierten Länge <i>t</i> = 2<i>p</i> gegeben, die sich zu null addieren. Beim Kürzen bleiben nur ungerade Nenner. Sonst wäre eine Summe dreier Quadrate durch vier teilbar und alle drei Zähler wären gerade.</p>
+          <p>Wegen <i>t</i> ≡ 2 modulo 4 hat jeder Schritt modulo 2 das Muster 011, 101 oder 110. Die Summe null erzwingt bei allen drei Anzahlen dieselbe Parität. Da <i>k</i> ungerade ist, kommen alle drei Muster vor. Zwei verschiedene Muster garantieren zwei unabhängige Schritte.</p>
+          <p>Ein ganzzahliger Normalenvektor <i>h</i> der Ebene mit teilerfremden Koordinaten hat daher drei ungerade Einträge. Schreibt man |<i>h</i>|² = <i>D</i>ℓ² mit quadratfreiem <i>D</i>, bleibt <i>D</i> ≡ 3 modulo 8. Also enthält das Produkt der Primfaktoren von <i>D</i> entweder eine 3er-Klasse oder beide Klassen 5 und 7. Faktoren der Klasse 1 ändern den Rest nicht.</p>
+        </div>
+        <div>
+          <h3>Jeder Primfaktor ist höchstens <i>k</i></h3>
+          <p>Für zwei Schritte <i>u</i>, <i>v</i> gilt mit <i>X</i> = (<i>u</i> · <i>v</i>)/<i>t</i> die Gleichung <i>X</i>² + <i>D</i><i>Y</i>² = 1 für ein rationales <i>Y</i>. Das folgt aus dem Kreuzprodukt, das parallel zu <i>h</i> ist.</p>
+          <p>Für jeden Primteiler <i>q</i> von <i>D</i> darf man hier modulo <i>q</i> rechnen. Denn aus <i>a</i>² + <i>D</i><i>b</i>² = <i>M</i><i>z</i>² mit ganzen Zahlen und <i>q</i> | <i>z</i> folgt erst <i>q</i> | <i>a</i>, dann <i>q</i> | <i>b</i>, da <i>D</i> quadratfrei ist. Das widerspricht einem gekürzten gemeinsamen Nenner.</p>
+          <p>Halte <i>u</i> fest. Die <i>k</i> Werte <i>X</i> summieren sich zu null und sind modulo <i>q</i> jeweils +1 oder −1. Die Summe dieser Vorzeichen ist ein ungerades Vielfaches von <i>q</i>. Also gilt <i>q</i> ≤ <i>k</i>.</p>
+          <p>Für einen Eintrag <i>h</i>ᵢ ≢ 0 modulo <i>q</i> nimm <i>w</i> = <i>h</i> × <i>e</i>ᵢ mit dem Einheitsvektor <i>e</i>ᵢ. Dann gilt |<i>w</i>|² ≡ −<i>h</i>ᵢ². Dieselbe Kreuzproduktidentität gibt <i>t</i>|<i>w</i>|² ≡ (<i>w</i> · <i>v</i>)². Somit ist −2<i>p</i> ein Quadrat modulo <i>q</i>, auch wenn der Rest null ist.</p>
+        </div>
+      </div>
+      <div class="notes en">
+        <div>
+          <h3>The plane forces remainder 3</h3>
+          <p>Consider an odd number <i>k</i> of steps of squared length <i>t</i> = 2<i>p</i> summing to zero. Reduced denominators are odd. Otherwise a sum of three squares would be divisible by four, making all three numerators even.</p>
+          <p>Since <i>t</i> ≡ 2 modulo 4, every step has pattern 011, 101 or 110 modulo 2. A zero sum forces the three counts to have equal parity. Since <i>k</i> is odd, every pattern occurs. Two different patterns guarantee two independent steps.</p>
+          <p>An integer normal <i>h</i> to the plane with coprime coordinates must then have three odd entries. Write |<i>h</i>|² = <i>D</i>ℓ² with <i>D</i> squarefree. This gives <i>D</i> ≡ 3 modulo 8. The prime factors of <i>D</i> must include a prime in class 3 or primes in both classes 5 and 7. Factors in class 1 leave the remainder unchanged.</p>
+        </div>
+        <div>
+          <h3>Each prime factor is at most <i>k</i></h3>
+          <p>For steps <i>u</i>, <i>v</i>, write <i>X</i> = (<i>u</i> · <i>v</i>)/<i>t</i>. The cross product is parallel to <i>h</i>, giving <i>X</i>² + <i>D</i><i>Y</i>² = 1 for some rational <i>Y</i>.</p>
+          <p>We may reduce modulo any prime <i>q</i> dividing <i>D</i>. Indeed, if <i>a</i>² + <i>D</i><i>b</i>² = <i>M</i><i>z</i>² in integers and <i>q</i> divides <i>z</i>, it divides <i>a</i> and then <i>b</i> by squarefreeness of <i>D</i>. This contradicts using a reduced common denominator.</p>
+          <p>Fix <i>u</i>. The <i>k</i> values of <i>X</i> sum to zero and reduce to +1 or −1. The sum of those signs is an odd multiple of <i>q</i>. Hence <i>q</i> ≤ <i>k</i>.</p>
+          <p>Choose an entry <i>h</i>ᵢ ≢ 0 modulo <i>q</i> and set <i>w</i> = <i>h</i> × <i>e</i>ᵢ with the coordinate unit vector <i>e</i>ᵢ. Then |<i>w</i>|² ≡ −<i>h</i>ᵢ². The same cross product identity gives <i>t</i>|<i>w</i>|² ≡ (<i>w</i> · <i>v</i>)². Thus −2<i>p</i> is a square modulo <i>q</i>, including the possibility of zero.</p>
+        </div>
+      </div>
+    </details>
+  </section>
+
+  <section class="chapter" id="construction" aria-labelledby="buildTitle">
+    <div class="spread">
+      <div>
+        <h2 id="buildTitle"><span class="de">Drei Richtungen genügen</span><span class="en">Three directions suffice</span></h2>
+        <p id="buildText"></p>
+        <p id="returnText" class="mathline"></p>
+      </div>
+      <div>
+        <dl id="vectorList"></dl>
+        <table id="vectors">
+          <caption class="sr"><span class="de">Schrittvektoren und Summe je Richtung</span><span class="en">Step vectors and sum for each direction</span></caption>
+          <thead><tr>
+            <th scope="col"><span class="de">Typ</span><span class="en">Type</span></th>
+            <th scope="col"><span class="de">Anzahl</span><span class="en">Count</span></th>
+            <th scope="col"><span class="de">Ein Schritt</span><span class="en">One step</span></th>
+            <th scope="col"><span class="de">Teilsumme</span><span class="en">Subtotal</span></th>
+          </tr></thead>
+          <tbody id="vectorData"></tbody>
+          <tfoot id="vectorSum"></tfoot>
+        </table>
+        <p class="tiny de">Ein Nenner hinter der Klammer teilt alle drei Einträge. Die Zeichnung zeigt die Ebene senkrecht von oben und behält die Längenverhältnisse bei.</p>
+        <p class="tiny en">A denominator after a triple divides all three entries. The diagram looks straight at the plane and preserves length ratios.</p>
+      </div>
+    </div>
+    <details>
+      <summary><span class="de">Konstruktion, Länge und Rückkehr nachrechnen</span><span class="en">Check the construction, step length and return</span></summary>
+      <div id="work" class="notes"></div>
+    </details>
+    <details>
+      <summary><span class="de">Alle Positionen mit exakten Koordinaten</span><span class="en">All positions in exact coordinates</span></summary>
+      <table id="sequence">
+        <thead><tr>
+          <th scope="col"><span class="de">Schritt</span><span class="en">Step</span></th>
+          <th scope="col"><span class="de">Typ</span><span class="en">Type</span></th>
+          <th scope="col"><span class="de">Position in ℚ³</span><span class="en">Position in ℚ³</span></th>
+        </tr></thead>
+        <tbody id="pointList"></tbody>
+      </table>
+    </details>
+  </section>
+  <section id="beyond" class="chapter spread" hidden aria-labelledby="beyondTitle">
+    <div>
+      <h2 id="beyondTitle"><span class="de">Wie groß kann der Abstand werden?</span><span class="en">How large can the gap get?</span></h2>
+      <p class="de">Die drei Beispiele zeigen Abstände von 4, 12 und 52 Schritten. Die Zusatznotiz beweist mehr. Der Abstand hat keine obere Grenze, selbst wenn <i>m</i> nur zwei verschiedene Primfaktoren hat und beide genau einmal vorkommen.</p>
+      <p class="en">The three gaps are 4, 12 and 52 steps. The addendum proves more. The gap is unbounded even when <i>m</i> is the product of two distinct primes.</p>
+    </div>
+    <div>
+      <h3><span class="de">Das Minimum vorgeben</span><span class="en">Prescribing the minimum</span></h3>
+      <p class="de">Wähle eine Primzahl <i>r</i> mit Rest 11 oder 19 bei Division durch 40. Es gibt unendlich viele Primzahlen <i>P</i> &gt; <i>r</i>, für die der Ausdruck bei <i>m</i> = 5<i>P</i> den Wert 7 liefert und das Minimum genau <i>r</i> ist.</p>
+      <p class="en">Choose a prime <i>r</i> with remainder 11 or 19 on division by 40. For infinitely many primes <i>P</i> &gt; <i>r</i>, the expression at <i>m</i> = 5<i>P</i> gives 7 and the minimum is exactly <i>r</i>.</p>
+      <p class="de">Dazu schließt man gezielt alle Treffer zwischen 7 und <i>r</i> aus. Der chinesische Restsatz verbindet diese Vorgaben mit <i>P</i> ≡ 37 modulo 210 und <i>P</i> ≡ −2 modulo <i>r</i>. Der Satz von Dirichlet liefert unendlich viele passende Primzahlen. Die Konstruktion in der Zusatznotiz schließt den Weg nach genau <i>r</i> Schritten.</p>
+      <p class="en">First exclude every hit strictly between 7 and <i>r</i>. The Chinese remainder theorem combines these conditions with <i>P</i> ≡ 37 modulo 210 and <i>P</i> ≡ −2 modulo <i>r</i>. Dirichlet’s theorem supplies infinitely many suitable primes. The construction in the addendum closes the walk in exactly <i>r</i> steps.</p>
+      <p class="tiny" id="extraCondition"></p>
+    </div>
+  </section>
+  <section class="chapter spread" id="space" aria-labelledby="spaceTitle">
+    <div>
+      <h2 id="spaceTitle"><span class="de">Fünf Schritte im Raum</span><span class="en">Five steps in space</span></h2>
+      <p class="de">Bei <i>p</i> = 5, also <i>t</i> = 10, reichen im Raum fünf Schritte der Länge √10. In einer Ebene brauchst du mindestens sieben für einen ungeraden Weg zurück. Wer es in fünf schafft, muss die Ebene verlassen.</p>
+      <p class="en">When <i>p</i> = 5, so <i>t</i> = 10, five steps of length √10 suffice in space. An odd return in a single plane takes at least seven. Every five-step return must leave the plane.</p>
+      <a class="down" href="#example" id="showFive"><span class="de">Zum ebenen Weg für p = 5 ↑</span><span class="en">See the planar walk for p = 5 ↑</span></a>
+    </div>
+    <div>
+      <p class="de">Diese fünf Vektoren schließen den Weg im Raum. Jeder hat eine 0, eine ±1 und eine ±3. Das ergibt 0² + 1² + 3² = 10.</p>
+      <p class="en">These five vectors close the walk in space. Each contains a 0, a ±1 and a ±3, giving 0² + 1² + 3² = 10.</p>
+      <p id="spaceVectors" class="coord"></p>
+      <p id="volume"></p>
+    </div>
+  </section>
+</main>
+<footer>
+  <div><p><strong>Jonathan Radeck</strong> &nbsp;·&nbsp; GPT-6.3 Astra in Codex</p>
+  <p class="de">Beispiele zu Satz C und zur Zusatznotiz. Kein Prioritätsanspruch.</p>
+  <p class="en">Examples for Theorem C and its addendum. No priority claim.</p></div>
+  <p id="references"><span class="de">Preprint und Zusatznotiz</span><span class="en">Preprint and addendum</span>
+    <a lang="en" href="https://isitsolved.com/journal/2612.02141/odd-coplanar-vector-cycles-in-three-dimensions" rel="noreferrer">Odd coplanar vector cycles in three dimensions</a>
+    <a href="https://github.com/JonRad2001/coplanar-odd-cycles/blob/main/Composite.md" rel="noreferrer"><span class="de">Zusammengesetzte Parameter und exakte Minima</span><span class="en">Prescribed rational minima for composite parameters</span></a></p>
+</footer>
+<script type="application/json" id="spatial">[[0,-1,-3],[-3,-1,0],[0,-1,3],[0,3,-1],[3,0,1]]</script>
+<!-- Rows: [P, r, e, n, cB, cC]. The parameter m = 5P is composite. -->
+<script type="application/json" id="composites">[
+[37,11,[9,15,-8],[1,1,3],[-49,-20,23],[4,-55,17]],
+[63667,19,[39,-570,557],[1,3,3],[1515,2345,-2850],[-1866,2785,-2163]],
+[25777747,59,[15909,-305,-2142],[1,3,7],[-232826,61175,7043],[-228535,-52330,55075]]
+]</script>
+<!-- Each row is [p, [a3,a5,a7], e, n, cB, cC]. See verify_prime_walks.py. -->
+<script type="application/json" id="cases">[
+[3,[3,5,7],[1,1,2],[1,1,-1],[1,-2,-1],[-2,1,-1]],
+[5,[11,5,7],[0,-1,-3],[5,3,-1],[-5,8,-1],[5,-7,4]],
+[7,[3,5,7],[1,2,3],[1,1,-1],[2,-3,-1],[-3,1,-2]],
+[11,[11,13,23],[-2,3,3],[3,1,1],[5,-13,-2],[5,-2,-13]],
+[13,[3,5,7],[1,3,4],[1,1,-1],[3,-4,-1],[-4,1,-3]],
+[17,[19,5,7],[0,3,5],[1,-5,3],[-17,-4,-1],[17,1,-4]],
+[19,[3,13,7],[2,3,5],[1,1,-1],[3,-5,-2],[-5,2,-3]],
+[23,[11,5,23],[1,3,6],[3,1,-1],[2,-17,-11],[-7,2,-19]],
+[29,[59,29,31],[0,3,7],[29,-7,3],[-29,-103,40],[29,100,-47]],
+[31,[3,13,7],[1,5,6],[1,1,-1],[5,-6,-1],[-6,1,-5]],
+[37,[3,5,23],[3,4,7],[1,1,-1],[4,-7,-3],[-7,3,-4]],
+[41,[43,13,7],[0,1,9],[3,-9,1],[-41,-15,-12],[41,12,-15]],
+[43,[3,5,23],[1,6,7],[1,1,-1],[6,-7,-1],[-7,1,-6]],
+[47,[11,5,7],[2,3,9],[3,-5,1],[-25,-14,5],[23,11,-14]],
+[53,[11,5,23],[3,4,9],[1,-3,1],[-23,-13,-16],[8,-7,-29]],
+[59,[11,13,7],[1,6,9],[3,1,-1],[5,-29,-14],[-10,-1,-31]],
+[61,[3,29,7],[4,5,9],[1,1,-1],[5,-9,-4],[-9,4,-5]],
+[67,[3,5,23],[2,7,9],[1,1,-1],[7,-9,-2],[-9,2,-7]],
+[71,[11,13,71],[5,6,9],[3,-1,-1],[-14,-31,-11],[-11,1,-34]],
+[73,[3,5,7],[1,8,9],[1,1,-1],[8,-9,-1],[-9,1,-8]],
+[79,[3,29,23],[3,7,10],[1,1,-1],[7,-10,-3],[-10,3,-7]],
+[83,[19,5,7],[3,6,11],[1,5,-3],[35,-13,-10],[-38,7,-1]],
+[89,[11,13,7],[3,5,12],[1,-3,1],[-28,-17,-23],[13,-8,-37]],
+[97,[3,5,7],[3,8,11],[1,1,-1],[8,-11,-3],[-11,3,-8]],
+[101,[19,29,7],[3,7,12],[3,-3,1],[-35,-48,-39],[8,-15,-69]],
+[103,[3,5,7],[2,9,11],[1,1,-1],[9,-11,-2],[-11,2,-9]],
+[107,[43,5,23],[3,3,14],[5,9,-3],[54,-53,-69],[-81,26,-57]],
+[109,[3,13,23],[5,7,12],[1,1,-1],[7,-12,-5],[-12,5,-7]],
+[113,[11,5,23],[1,9,12],[3,1,-1],[8,-41,-17],[-13,-4,-43]],
+[127,[3,5,31],[6,7,13],[1,1,-1],[7,-13,-6],[-13,6,-7]],
+[131,[19,29,7],[1,6,15],[3,-3,1],[-30,-49,-57],[21,-5,-78]],
+[137,[11,5,23],[7,9,12],[3,-1,-1],[-19,-44,-13],[-16,-1,-47]],
+[139,[3,53,7],[3,10,13],[1,1,-1],[10,-13,-3],[-13,3,-10]],
+[149,[19,13,23],[3,8,15],[3,-3,1],[-40,-57,-51],[13,-15,-84]],
+[151,[3,13,31],[5,9,14],[1,1,-1],[9,-14,-5],[-14,5,-9]],
+[157,[3,5,7],[1,12,13],[1,1,-1],[12,-13,-1],[-13,1,-12]],
+[163,[3,5,47],[3,11,14],[1,1,-1],[11,-14,-3],[-14,3,-11]],
+[167,[43,5,7],[1,3,18],[3,5,-1],[46,-29,-7],[-47,26,-11]],
+[173,[43,5,7],[3,9,16],[1,5,-3],[52,-17,-11],[-55,8,-5]],
+[179,[11,37,31],[3,5,18],[1,3,-1],[22,-23,-47],[-37,-2,-43]],
+[181,[3,53,7],[4,11,15],[1,1,-1],[11,-15,-4],[-15,4,-11]],
+[191,[11,29,23],[3,7,18],[1,-3,1],[-38,-25,-37],[23,-10,-53]],
+[193,[3,5,47],[7,9,16],[1,1,-1],[9,-16,-7],[-16,7,-9]],
+[197,[19,5,31],[9,12,13],[3,1,-3],[-16,-87,-45],[-65,-21,-72]],
+[199,[3,37,7],[2,13,15],[1,1,-1],[13,-15,-2],[-15,2,-13]],
+[211,[3,29,47],[1,14,15],[1,1,-1],[14,-15,-1],[-15,1,-14]],
+[223,[3,5,7],[6,11,17],[1,1,-1],[11,-17,-6],[-17,6,-11]],
+[227,[67,5,7],[2,3,21],[3,5,-1],[53,-34,-11],[-55,31,-10]],
+[229,[3,13,7],[5,12,17],[1,1,-1],[12,-17,-5],[-17,5,-12]],
+[233,[19,5,47],[3,4,21],[3,3,-1],[20,-51,-93],[-47,15,-96]],
+[239,[19,13,31],[1,6,21],[3,3,-1],[30,-59,-87],[-39,5,-102]],
+[241,[3,13,7],[1,15,16],[1,1,-1],[15,-16,-1],[-16,1,-15]],
+[251,[11,29,7],[5,6,21],[3,1,-1],[1,-49,-46],[-26,19,-59]],
+[257,[11,5,7],[3,12,19],[1,-5,3],[-67,-11,4],[64,-1,-23]],
+[263,[19,5,23],[2,9,21],[3,-3,1],[-45,-71,-78],[27,-10,-111]],
+[269,[11,29,7],[4,9,21],[3,1,-1],[5,-56,-41],[-25,11,-64]],
+[271,[3,13,7],[9,10,19],[1,1,-1],[10,-19,-9],[-19,9,-10]],
+[277,[3,5,31],[7,12,19],[1,1,-1],[12,-19,-7],[-19,7,-12]],
+[281,[43,13,23],[9,9,20],[7,13,-9],[148,-133,-77],[-193,88,-23]],
+[283,[3,5,7],[6,13,19],[1,1,-1],[13,-19,-6],[-19,6,-13]],
+[293,[43,5,7],[8,9,21],[3,-5,1],[-61,-32,23],[53,23,-44]],
+[307,[3,5,7],[1,17,18],[1,1,-1],[17,-18,-1],[-18,1,-17]],
+[311,[11,29,7],[9,10,21],[1,-3,1],[-59,-31,-34],[14,-19,-71]],
+[313,[3,5,7],[3,16,19],[1,1,-1],[16,-19,-3],[-19,3,-16]],
+[317,[11,5,47],[3,7,24],[1,3,-1],[32,-31,-61],[-47,-4,-59]],
+[331,[3,13,31],[10,11,21],[1,1,-1],[11,-21,-10],[-21,10,-11]],
+[337,[3,5,23],[8,13,21],[1,1,-1],[13,-21,-8],[-21,8,-13]],
+[347,[19,5,31],[3,18,19],[1,3,-3],[42,-95,-81],[-69,-67,-90]],
+[349,[3,13,7],[3,17,20],[1,1,-1],[17,-20,-3],[-20,3,-17]],
+[353,[11,5,7],[7,9,24],[3,-5,1],[-68,-37,19],[61,28,-43]],
+[359,[19,13,23],[13,15,18],[3,1,-3],[-27,-114,-65],[-90,-21,-97]],
+[367,[3,5,7],[9,13,22],[1,1,-1],[13,-22,-9],[-22,9,-13]],
+[373,[3,5,23],[4,17,21],[1,1,-1],[17,-21,-4],[-21,4,-17]],
+[379,[3,13,23],[7,15,22],[1,1,-1],[15,-22,-7],[-22,7,-15]],
+[383,[11,5,7],[1,6,27],[3,-5,1],[-71,-43,-2],[70,37,-25]],
+[389,[11,29,23],[9,11,24],[1,-3,1],[-64,-35,-41],[19,-20,-79]],
+[397,[3,5,7],[11,12,23],[1,1,-1],[12,-23,-11],[-23,11,-12]],
+[401,[11,13,23],[3,8,27],[1,3,-1],[37,-35,-68],[-52,-5,-67]],
+[409,[3,13,7],[8,15,23],[1,1,-1],[15,-23,-8],[-23,8,-15]],
+[419,[11,53,7],[3,10,27],[1,-3,1],[-53,-37,-58],[38,-13,-77]],
+[421,[3,13,23],[1,20,21],[1,1,-1],[20,-21,-1],[-21,1,-20]],
+[431,[43,13,23],[3,18,23],[17,1,-3],[31,-245,94],[-46,155,-209]],
+[433,[3,5,7],[11,13,24],[1,1,-1],[13,-24,-11],[-24,11,-13]],
+[439,[3,37,7],[5,18,23],[1,1,-1],[18,-23,-5],[-23,5,-18]],
+[443,[11,5,47],[6,11,27],[1,-3,1],[-61,-38,-53],[31,-17,-82]],
+[449,[11,13,31],[5,12,27],[3,1,-1],[7,-73,-52],[-32,13,-83]],
+[457,[3,5,23],[7,17,24],[1,1,-1],[17,-24,-7],[-24,7,-17]],
+[461,[19,13,7],[7,12,27],[9,-3,-1],[-45,-143,24],[24,107,-105]],
+[463,[3,5,31],[1,21,22],[1,1,-1],[21,-22,-1],[-22,1,-21]],
+[467,[11,5,7],[3,5,30],[5,3,-1],[46,-79,-7],[-49,74,-23]],
+[479,[19,13,7],[2,15,27],[9,-3,1],[-51,-143,30],[45,98,-111]],
+[487,[3,5,31],[2,21,23],[1,1,-1],[21,-23,-2],[-23,2,-21]],
+[491,[19,29,31],[1,9,30],[3,3,-1],[45,-86,-123],[-54,5,-147]],
+[499,[3,13,31],[7,18,25],[1,1,-1],[18,-25,-7],[-25,7,-18]],
+[503,[19,5,7],[5,9,30],[3,-5,1],[-82,-47,11],[77,38,-41]],
+[509,[11,13,7],[1,21,24],[3,1,-1],[20,-89,-29],[-25,-16,-91]],
+[521,[11,61,7],[12,13,27],[1,-3,1],[-77,-40,-43],[17,-25,-92]],
+[523,[3,5,7],[9,17,26],[1,1,-1],[17,-26,-9],[-26,9,-17]],
+[541,[3,13,71],[4,21,25],[1,1,-1],[21,-25,-4],[-25,4,-21]],
+[547,[3,5,47],[13,14,27],[1,1,-1],[14,-27,-13],[-27,13,-14]],
+[557,[19,5,23],[3,23,24],[1,3,-3],[57,-120,-101],[-84,-87,-115]],
+[563,[43,5,7],[1,6,33],[3,5,-1],[85,-53,-10],[-86,47,-23]],
+[569,[43,29,23],[3,20,27],[19,-15,9],[-297,-273,172],[288,213,-253]],
+[571,[3,53,23],[5,21,26],[1,1,-1],[21,-26,-5],[-26,5,-21]],
+[577,[3,5,7],[8,19,27],[1,1,-1],[19,-27,-8],[-27,8,-19]],
+[587,[11,5,7],[3,18,29],[1,-5,3],[-101,-19,2],[98,1,-31]],
+[593,[19,5,7],[4,9,33],[3,-5,1],[-89,-52,7],[85,43,-40]],
+[599,[11,29,47],[3,10,33],[1,3,-1],[47,-43,-82],[-62,-7,-83]],
+[601,[3,29,7],[1,24,25],[1,1,-1],[24,-25,-1],[-25,1,-24]],
+[607,[3,5,7],[3,23,26],[1,1,-1],[23,-26,-3],[-26,3,-23]],
+[613,[3,5,23],[9,19,28],[1,1,-1],[19,-28,-9],[-28,9,-19]],
+[617,[11,5,23],[8,9,33],[3,1,-1],[1,-76,-73],[-41,31,-92]],
+[619,[3,13,7],[5,22,27],[1,1,-1],[22,-27,-5],[-27,5,-22]],
+[631,[3,13,23],[14,15,29],[1,1,-1],[15,-29,-14],[-29,14,-15]],
+[641,[11,29,23],[7,12,33],[3,1,-1],[5,-83,-68],[-40,23,-97]],
+[643,[3,5,7],[11,18,29],[1,1,-1],[18,-29,-11],[-29,11,-18]],
+[647,[11,5,7],[3,18,31],[1,5,-3],[103,-29,-14],[-106,11,-17]],
+[653,[11,5,71],[1,24,27],[3,1,-1],[23,-101,-32],[-28,-19,-103]],
+[659,[43,29,23],[6,21,29],[1,-21,15],[-471,-1,30],[453,-62,-117]],
+[661,[3,13,7],[9,20,29],[1,1,-1],[20,-29,-9],[-29,9,-20]],
+[673,[3,5,31],[8,21,29],[1,1,-1],[21,-29,-8],[-29,8,-21]],
+[677,[59,5,7],[3,7,36],[5,3,-1],[56,-95,-5],[-59,88,-31]],
+[683,[11,5,71],[9,14,33],[1,-3,1],[-79,-47,-62],[34,-23,-103]],
+[691,[3,13,7],[11,19,30],[1,1,-1],[19,-30,-11],[-30,11,-19]],
+[701,[19,37,23],[12,23,27],[1,3,-3],[21,-135,-128],[-129,-72,-115]],
+[709,[3,13,23],[3,25,28],[1,1,-1],[25,-28,-3],[-28,3,-25]],
+[719,[11,53,7],[5,18,33],[3,1,-1],[13,-97,-58],[-38,7,-107]],
+[727,[3,5,7],[13,18,31],[1,1,-1],[18,-31,-13],[-31,13,-18]],
+[733,[3,5,7],[12,19,31],[1,1,-1],[19,-31,-12],[-31,12,-19]],
+[739,[3,13,31],[7,23,30],[1,1,-1],[23,-30,-7],[-30,7,-23]],
+[743,[59,5,23],[6,9,37],[5,9,-3],[153,-142,-171],[-207,61,-162]],
+[751,[3,29,23],[10,21,31],[1,1,-1],[21,-31,-10],[-31,10,-21]],
+[757,[3,5,23],[1,27,28],[1,1,-1],[27,-28,-1],[-28,1,-27]],
+[761,[19,13,7],[1,15,36],[9,-3,1],[-63,-184,15],[60,139,-123]],
+[769,[3,13,7],[15,17,32],[1,1,-1],[17,-32,-15],[-32,15,-17]],
+[773,[11,5,7],[9,21,32],[1,-5,3],[-116,-13,17],[107,-8,-49]],
+[787,[3,5,7],[2,27,29],[1,1,-1],[27,-29,-2],[-29,2,-27]],
+[797,[11,5,7],[3,8,39],[5,3,-1],[61,-103,-4],[-64,95,-35]],
+[809,[19,29,31],[4,9,39],[3,3,-1],[45,-101,-168],[-81,20,-183]],
+[811,[3,13,7],[6,25,31],[1,1,-1],[25,-31,-6],[-31,6,-25]],
+[821,[19,13,31],[15,24,29],[1,3,-3],[12,-145,-141],[-147,-71,-120]],
+[823,[3,5,31],[14,19,33],[1,1,-1],[19,-33,-14],[-33,14,-19]],
+[827,[43,5,23],[5,27,30],[9,-5,3],[-138,-249,-1],[93,6,-269]],
+[829,[3,29,7],[13,20,33],[1,1,-1],[20,-33,-13],[-33,13,-20]],
+[839,[11,13,7],[6,11,39],[1,3,-1],[49,-50,-101],[-79,-5,-94]],
+[853,[3,5,7],[4,27,31],[1,1,-1],[27,-31,-4],[-31,4,-27]],
+[857,[43,5,7],[7,12,39],[3,-5,1],[-107,-61,16],[100,49,-55]],
+[859,[3,29,7],[10,23,33],[1,1,-1],[23,-33,-10],[-33,10,-23]],
+[863,[11,5,31],[3,14,39],[1,-3,1],[-73,-53,-86],[58,-17,-109]],
+[877,[3,5,47],[3,28,31],[1,1,-1],[28,-31,-3],[-31,3,-28]],
+[881,[11,29,7],[5,21,36],[3,1,-1],[16,-109,-61],[-41,4,-119]],
+[883,[3,5,31],[13,21,34],[1,1,-1],[21,-34,-13],[-34,13,-21]],
+[887,[67,5,7],[15,18,35],[1,5,-3],[107,-49,-46],[-122,31,11]],
+[907,[3,5,23],[7,26,33],[1,1,-1],[26,-33,-7],[-33,7,-26]],
+[911,[11,29,23],[2,27,33],[3,1,-1],[25,-118,-43],[-35,-17,-122]],
+[919,[3,37,23],[17,18,35],[1,1,-1],[18,-35,-17],[-35,17,-18]],
+[929,[11,13,7],[9,16,39],[1,-3,1],[-89,-55,-76],[44,-25,-119]],
+[937,[3,5,7],[3,29,32],[1,1,-1],[29,-32,-3],[-32,3,-29]],
+[941,[43,13,7],[8,27,33],[9,1,-3],[45,-201,68],[-69,120,-167]],
+[947,[11,5,31],[7,18,39],[3,1,-1],[11,-107,-74],[-46,17,-121]],
+[953,[59,5,23],[9,23,36],[3,-9,5],[-260,-135,-87],[179,-72,-237]],
+[967,[3,5,31],[7,27,34],[1,1,-1],[27,-34,-7],[-34,7,-27]],
+[971,[11,29,7],[3,13,42],[1,3,-1],[62,-55,-103],[-77,-10,-107]],
+[977,[11,5,23],[12,17,39],[1,-3,1],[-97,-56,-71],[37,-29,-124]],
+[983,[11,5,7],[9,21,38],[1,5,-3],[122,-43,-31],[-131,22,-7]],
+[991,[3,37,31],[9,26,35],[1,1,-1],[26,-35,-9],[-35,9,-26]],
+[997,[3,5,7],[13,23,36],[1,1,-1],[23,-36,-13],[-36,13,-23]],
+[1009,[3,13,23],[8,27,35],[1,1,-1],[27,-35,-8],[-35,8,-27]],
+[1013,[11,5,7],[9,24,37],[1,-5,3],[-133,-17,16],[124,-7,-53]],
+[1019,[59,13,23],[2,3,45],[3,-17,1],[-389,-74,-91],[379,59,-134]],
+[1021,[3,13,7],[11,25,36],[1,1,-1],[25,-36,-11],[-36,11,-25]],
+[1031,[19,37,23],[3,17,42],[3,-3,1],[-85,-138,-159],[58,-15,-219]],
+[1033,[3,5,23],[16,21,37],[1,1,-1],[21,-37,-16],[-37,16,-21]],
+[1039,[3,53,7],[15,22,37],[1,1,-1],[22,-37,-15],[-37,15,-22]],
+[1049,[11,37,7],[19,21,36],[3,-1,-1],[-55,-116,-49],[-40,11,-131]],
+[1051,[3,13,79],[6,29,35],[1,1,-1],[29,-35,-6],[-35,6,-29]],
+[1061,[11,13,71],[5,24,39],[3,1,-1],[19,-121,-64],[-44,1,-131]],
+[1063,[3,5,7],[3,31,34],[1,1,-1],[31,-34,-3],[-34,3,-31]],
+[1069,[3,61,7],[12,25,37],[1,1,-1],[25,-37,-12],[-37,12,-25]],
+[1087,[3,5,71],[17,21,38],[1,1,-1],[21,-38,-17],[-38,17,-21]],
+[1091,[43,29,7],[3,18,43],[13,5,-3],[118,-383,-127],[-151,185,-346]],
+[1093,[3,5,71],[7,29,36],[1,1,-1],[29,-36,-7],[-36,7,-29]],
+[1097,[59,5,7],[5,12,45],[3,-5,1],[-121,-71,8],[116,59,-53]],
+[1103,[11,5,23],[18,19,39],[1,-3,1],[-113,-58,-61],[23,-37,-134]],
+[1109,[11,61,7],[20,27,33],[3,-1,-1],[-53,-127,-32],[-47,-8,-133]],
+[1117,[3,5,71],[9,28,37],[1,1,-1],[28,-37,-9],[-37,9,-28]],
+[1123,[3,5,7],[1,33,34],[1,1,-1],[33,-34,-1],[-34,1,-33]],
+[1129,[3,13,31],[3,32,35],[1,1,-1],[32,-35,-3],[-35,3,-32]],
+[1151,[19,13,7],[3,23,42],[9,-3,1],[-79,-222,45],[70,153,-171]],
+[1153,[3,5,7],[16,23,39],[1,1,-1],[23,-39,-16],[-39,16,-23]],
+[1163,[19,5,47],[21,27,34],[1,3,-3],[-3,-170,-171],[-186,-73,-135]],
+[1171,[3,29,23],[14,25,39],[1,1,-1],[25,-39,-14],[-39,14,-25]],
+[1181,[11,13,7],[20,21,39],[3,-1,-1],[-59,-121,-56],[-41,16,-139]],
+[1187,[19,5,23],[9,23,42],[3,-3,1],[-115,-162,-141],[34,-45,-237]],
+[1193,[11,5,7],[1,9,48],[3,5,-1],[124,-77,-13],[-125,68,-35]],
+[1201,[3,13,23],[19,21,40],[1,1,-1],[21,-40,-19],[-40,19,-21]],
+[1213,[3,5,23],[11,28,39],[1,1,-1],[28,-39,-11],[-39,11,-28]],
+[1217,[19,5,7],[3,11,48],[5,3,-1],[76,-127,-1],[-79,116,-47]],
+[1223,[19,5,7],[18,21,41],[1,5,-3],[125,-58,-55],[-143,37,14]],
+[1229,[43,13,23],[9,21,44],[17,-1,-3],[-13,-440,73],[-32,335,-293]],
+[1231,[3,53,7],[10,29,39],[1,1,-1],[29,-39,-10],[-39,10,-29]],
+[1237,[3,5,7],[4,33,37],[1,1,-1],[33,-37,-4],[-37,4,-33]],
+[1249,[3,29,7],[13,27,40],[1,1,-1],[27,-40,-13],[-40,13,-27]],
+[1259,[11,13,7],[5,27,42],[3,1,-1],[22,-133,-67],[-47,-2,-143]],
+[1277,[11,5,7],[12,27,41],[1,-5,3],[-149,-16,23],[137,-11,-64]],
+[1279,[3,13,7],[5,33,38],[1,1,-1],[33,-38,-5],[-38,5,-33]],
+[1283,[43,5,31],[3,21,46],[11,5,-3],[127,-394,-191],[-166,121,-407]],
+[1289,[19,13,47],[21,29,36],[1,3,-3],[3,-180,-179],[-192,-81,-145]],
+[1291,[3,29,7],[15,26,41],[1,1,-1],[26,-41,-15],[-41,15,-26]],
+[1297,[3,5,31],[7,32,39],[1,1,-1],[32,-39,-7],[-39,7,-32]],
+[1301,[11,37,7],[3,17,48],[1,-3,1],[-88,-65,-107],[73,-20,-133]],
+[1303,[3,5,23],[14,27,41],[1,1,-1],[27,-41,-14],[-41,14,-27]],
+[1307,[11,5,7],[6,27,43],[1,-5,3],[-151,-26,7],[145,-1,-50]],
+[1319,[59,13,7],[1,6,51],[3,-9,1],[-234,-85,-63],[231,67,-90]],
+[1321,[3,13,7],[9,31,40],[1,1,-1],[31,-40,-9],[-40,9,-31]],
+[1327,[3,5,47],[19,23,42],[1,1,-1],[23,-42,-19],[-42,19,-23]],
+[1361,[59,29,7],[16,21,45],[3,-13,5],[-433,-143,-112],[257,-88,-383]],
+[1367,[11,5,23],[22,27,39],[3,-1,-1],[-61,-137,-46],[-49,2,-149]],
+[1373,[11,5,47],[9,19,48],[1,-3,1],[-104,-67,-97],[59,-28,-143]],
+[1381,[3,29,31],[4,35,39],[1,1,-1],[35,-39,-4],[-39,4,-35]],
+[1399,[3,13,7],[18,25,43],[1,1,-1],[25,-43,-18],[-43,18,-25]],
+[1409,[11,13,47],[1,36,39],[3,1,-1],[35,-149,-44],[-40,-31,-151]],
+[1423,[3,5,23],[11,31,42],[1,1,-1],[31,-42,-11],[-42,11,-31]],
+[1427,[83,5,7],[3,27,46],[1,5,-3],[154,-41,-17],[-157,14,-29]],
+[1429,[3,29,31],[15,28,43],[1,1,-1],[28,-43,-15],[-43,15,-28]],
+[1433,[11,5,7],[20,21,45],[3,-5,1],[-133,-68,59],[113,47,-104]],
+[1439,[11,29,31],[9,14,51],[1,3,-1],[61,-65,-134],[-106,-5,-121]],
+[1447,[3,5,7],[2,37,39],[1,1,-1],[37,-39,-2],[-39,2,-37]],
+[1451,[19,13,47],[15,34,39],[1,3,-3],[42,-195,-181],[-177,-111,-170]],
+[1453,[3,5,31],[21,23,44],[1,1,-1],[23,-44,-21],[-44,21,-23]],
+[1459,[3,109,7],[13,30,43],[1,1,-1],[30,-43,-13],[-43,13,-30]],
+[1471,[3,13,23],[6,35,41],[1,1,-1],[35,-41,-6],[-41,6,-35]],
+[1481,[83,29,31],[3,12,53],[23,-19,3],[-523,-611,140],[520,599,-193]],
+[1483,[3,5,7],[1,38,39],[1,1,-1],[38,-39,-1],[-39,1,-38]],
+[1487,[19,5,7],[6,27,47],[1,5,-3],[155,-46,-25],[-161,19,-22]],
+[1489,[3,13,7],[3,37,40],[1,1,-1],[37,-40,-3],[-40,3,-37]],
+[1493,[19,5,23],[21,32,39],[1,3,-3],[12,-195,-191],[-201,-93,-160]],
+[1499,[11,37,31],[6,19,51],[1,-3,1],[-101,-70,-109],[71,-25,-146]],
+[1511,[11,29,7],[23,27,42],[3,-1,-1],[-65,-142,-53],[-50,7,-157]],
+[1523,[11,5,23],[11,18,51],[3,1,-1],[7,-127,-106],[-62,37,-149]],
+[1531,[3,37,7],[19,26,45],[1,1,-1],[26,-45,-19],[-45,19,-26]],
+[1543,[3,5,7],[9,34,43],[1,1,-1],[34,-43,-9],[-43,9,-34]],
+[1549,[3,13,31],[17,28,45],[1,1,-1],[28,-45,-17],[-45,17,-28]],
+[1553,[59,5,7],[19,21,48],[3,-5,1],[-140,-73,55],[121,52,-103]],
+[1559,[19,37,7],[21,34,39],[3,-3,1],[-170,-201,-93],[-19,-105,-258]],
+[1567,[3,5,7],[3,38,41],[1,1,-1],[38,-41,-3],[-41,3,-38]],
+[1571,[11,13,7],[10,21,51],[3,1,-1],[11,-134,-101],[-61,29,-154]],
+[1579,[3,13,23],[5,37,42],[1,1,-1],[37,-42,-5],[-42,5,-37]],
+[1583,[19,5,23],[6,23,51],[3,-3,1],[-115,-177,-186],[61,-30,-273]],
+[1597,[3,5,23],[7,36,43],[1,1,-1],[36,-43,-7],[-43,7,-36]],
+[1601,[19,13,7],[9,39,40],[9,1,-3],[65,-252,111],[-92,135,-231]],
+[1607,[11,5,23],[3,17,54],[1,3,-1],[82,-71,-131],[-97,-14,-139]],
+[1609,[3,29,7],[13,32,45],[1,1,-1],[32,-45,-13],[-45,13,-32]],
+[1613,[19,5,7],[21,24,47],[1,5,-3],[143,-67,-64],[-164,43,17]],
+[1619,[19,13,79],[6,39,41],[1,3,-3],[93,-205,-174],[-147,-146,-195]],
+[1621,[3,29,23],[9,35,44],[1,1,-1],[35,-44,-9],[-44,9,-35]],
+[1627,[3,5,7],[6,37,43],[1,1,-1],[37,-43,-6],[-43,6,-37]],
+[1637,[11,5,7],[12,27,49],[1,5,-3],[157,-56,-41],[-169,29,-8]],
+[1657,[3,5,7],[23,24,47],[1,1,-1],[24,-47,-23],[-47,23,-24]],
+[1663,[3,5,23],[21,26,47],[1,1,-1],[26,-47,-21],[-47,21,-26]],
+[1667,[59,5,23],[2,27,51],[9,5,-3],[159,-354,-113],[-177,111,-346]],
+[1669,[3,13,7],[20,27,47],[1,1,-1],[27,-47,-20],[-47,20,-27]],
+[1693,[3,5,7],[4,39,43],[1,1,-1],[39,-43,-4],[-43,4,-39]],
+[1697,[11,5,7],[1,12,57],[3,-5,1],[-149,-91,-8],[148,79,-49]],
+[1699,[3,29,7],[17,30,47],[1,1,-1],[30,-47,-17],[-47,17,-30]],
+[1709,[11,13,23],[5,33,48],[3,1,-1],[28,-157,-73],[-53,-8,-167]],
+[1721,[11,13,7],[25,36,39],[3,-1,-1],[-64,-161,-31],[-61,-19,-164]],
+[1723,[3,5,23],[1,41,42],[1,1,-1],[41,-42,-1],[-42,1,-41]],
+[1733,[19,5,47],[24,37,39],[3,-3,1],[-185,-213,-84],[-31,-120,-267]],
+[1741,[3,37,7],[5,39,44],[1,1,-1],[39,-44,-5],[-44,5,-39]],
+[1747,[3,5,23],[14,33,47],[1,1,-1],[33,-47,-14],[-47,14,-33]],
+[1753,[3,5,7],[19,29,48],[1,1,-1],[29,-48,-19],[-48,19,-29]],
+[1759,[3,29,23],[7,38,45],[1,1,-1],[38,-45,-7],[-45,7,-38]],
+[1777,[3,5,7],[17,31,48],[1,1,-1],[31,-48,-17],[-48,17,-31]],
+[1783,[3,5,7],[9,37,46],[1,1,-1],[37,-46,-9],[-46,9,-37]],
+[1787,[11,5,151],[6,17,57],[1,3,-1],[79,-74,-143],[-109,-11,-142]],
+[1789,[3,13,31],[12,35,47],[1,1,-1],[35,-47,-12],[-47,12,-35]],
+[1801,[3,13,23],[24,25,49],[1,1,-1],[25,-49,-24],[-49,24,-25]],
+[1811,[19,37,7],[3,42,43],[1,3,-3],[114,-215,-177],[-141,-163,-210]],
+[1823,[43,5,7],[17,21,54],[3,-5,1],[-154,-83,47],[137,62,-101]],
+[1831,[3,13,23],[19,30,49],[1,1,-1],[30,-49,-19],[-49,19,-30]],
+[1847,[19,5,7],[11,18,57],[3,-5,1],[-157,-89,26],[146,71,-83]],
+[1861,[3,13,7],[4,41,45],[1,1,-1],[41,-45,-4],[-45,4,-41]],
+[1867,[3,5,7],[9,38,47],[1,1,-1],[38,-47,-9],[-47,9,-38]],
+[1871,[11,29,31],[13,18,57],[3,1,-1],[5,-137,-122],[-70,47,-163]],
+[1873,[3,5,23],[16,33,49],[1,1,-1],[33,-49,-16],[-49,16,-33]],
+[1877,[59,5,23],[15,35,48],[9,3,-5],[92,-411,-81],[-227,96,-351]],
+[1879,[3,13,7],[23,27,50],[1,1,-1],[27,-50,-23],[-50,23,-27]],
+[1889,[43,37,7],[3,13,60],[5,-15,3],[-492,-243,-395],[447,48,-505]],
+[1901,[11,37,23],[24,25,51],[1,-3,1],[-149,-76,-79],[29,-49,-176]],
+[1907,[11,5,7],[15,33,50],[1,-5,3],[-182,-19,29],[167,-14,-79]],
+[1913,[43,5,31],[21,24,53],[5,-11,3],[-464,-257,-169],[191,-55,-520]],
+[1931,[67,13,7],[6,35,51],[9,-3,1],[-103,-279,90],[85,174,-243]],
+[1933,[3,5,31],[13,36,49],[1,1,-1],[36,-49,-13],[-49,13,-36]],
+[1949,[19,53,7],[3,17,60],[3,3,-1],[85,-168,-249],[-112,15,-291]],
+[1951,[3,29,7],[25,26,51],[1,1,-1],[26,-51,-25],[-51,25,-26]],
+[1973,[11,5,7],[16,21,57],[3,-5,1],[-161,-88,43],[145,67,-100]],
+[1979,[43,37,7],[9,31,54],[13,-9,3],[-357,-570,-163],[222,105,-647]],
+[1987,[3,5,7],[3,43,46],[1,1,-1],[43,-46,-3],[-46,3,-43]],
+[1993,[3,5,7],[19,32,51],[1,1,-1],[32,-51,-19],[-51,19,-32]],
+[1997,[67,5,23],[4,27,57],[9,5,-3],[165,-384,-145],[-201,141,-368]],
+[1999,[3,29,23],[5,42,47],[1,1,-1],[42,-47,-5],[-47,5,-42]],
+[2003,[11,5,47],[26,27,51],[3,-1,-1],[-77,-157,-74],[-53,22,-181]],
+[2011,[3,29,23],[10,39,49],[1,1,-1],[39,-49,-10],[-49,10,-39]],
+[2017,[3,5,47],[7,41,48],[1,1,-1],[41,-48,-7],[-48,7,-41]],
+[2027,[11,5,31],[7,33,54],[3,1,-1],[26,-167,-89],[-61,2,-181]],
+[2029,[3,37,7],[25,27,52],[1,1,-1],[27,-52,-25],[-52,25,-27]],
+[2039,[11,13,23],[10,27,57],[3,1,-1],[17,-158,-107],[-67,23,-178]],
+[2053,[3,5,71],[21,31,52],[1,1,-1],[31,-52,-21],[-52,21,-31]],
+[2063,[19,5,7],[6,11,63],[5,3,-1],[97,-166,-13],[-103,155,-50]],
+[2069,[11,13,23],[4,39,51],[3,1,-1],[35,-176,-71],[-55,-19,-184]],
+[2081,[43,53,23],[3,43,48],[5,3,-3],[105,-576,-401],[-168,-327,-607]],
+[2083,[3,5,31],[14,37,51],[1,1,-1],[37,-51,-14],[-51,14,-37]],
+[2087,[19,5,23],[27,41,42],[3,-3,1],[-205,-234,-87],[-38,-135,-291]],
+[2089,[3,37,7],[5,43,48],[1,1,-1],[43,-48,-5],[-48,5,-43]],
+[2099,[11,13,7],[18,25,57],[1,-3,1],[-143,-82,-103],[53,-43,-182]],
+[2111,[43,13,31],[18,33,53],[15,-13,3],[-475,-519,126],[313,222,-603]],
+[2113,[3,5,7],[24,29,53],[1,1,-1],[29,-53,-24],[-53,24,-29]],
+[2129,[19,29,31],[19,36,51],[3,-3,1],[-180,-229,-147],[9,-95,-312]],
+[2131,[3,29,7],[9,41,50],[1,1,-1],[41,-50,-9],[-50,9,-41]],
+[2137,[3,5,23],[21,32,53],[1,1,-1],[32,-53,-21],[-53,21,-32]],
+[2141,[59,37,7],[9,40,51],[15,3,-5],[109,-705,-96],[-244,105,-669]],
+[2143,[3,5,71],[6,43,49],[1,1,-1],[43,-49,-6],[-49,6,-43]],
+[2153,[19,5,23],[24,39,47],[1,3,-3],[21,-235,-228],[-237,-116,-195]],
+[2161,[3,29,7],[11,40,51],[1,1,-1],[40,-51,-11],[-51,11,-40]],
+[2179,[3,13,23],[18,35,53],[1,1,-1],[35,-53,-18],[-53,18,-35]],
+[2203,[3,5,7],[23,31,54],[1,1,-1],[31,-54,-23],[-54,23,-31]],
+[2207,[43,5,23],[11,18,63],[9,5,-3],[135,-381,-230],[-234,219,-337]],
+[2213,[19,5,23],[21,41,48],[1,3,-3],[39,-240,-227],[-228,-129,-205]],
+[2221,[3,13,151],[4,45,49],[1,1,-1],[45,-49,-4],[-49,4,-45]],
+[2237,[11,5,103],[28,33,51],[3,-1,-1],[-79,-173,-64],[-61,8,-191]],
+[2239,[3,37,7],[15,38,53],[1,1,-1],[38,-53,-15],[-53,15,-38]],
+[2243,[19,5,7],[7,9,66],[3,5,-1],[166,-107,-37],[-173,98,-29]],
+[2251,[3,13,23],[19,35,54],[1,1,-1],[35,-54,-19],[-54,19,-35]],
+[2267,[11,5,7],[9,33,58],[1,5,-3],[190,-59,-35],[-199,26,-23]],
+[2269,[3,13,23],[27,28,55],[1,1,-1],[28,-55,-27],[-55,27,-28]],
+[2273,[67,5,7],[15,36,55],[1,-5,3],[-199,-23,28],[184,-13,-83]],
+[2281,[3,13,7],[24,31,55],[1,1,-1],[31,-55,-24],[-55,24,-31]],
+[2287,[3,5,7],[17,37,54],[1,1,-1],[37,-54,-17],[-54,17,-37]],
+[2293,[3,5,31],[7,44,51],[1,1,-1],[44,-51,-7],[-51,7,-44]],
+[2297,[11,5,23],[7,36,57],[3,1,-1],[29,-179,-92],[-64,-1,-193]],
+[2309,[83,13,7],[9,44,51],[9,-3,1],[-112,-291,135],[85,159,-288]],
+[2311,[3,37,23],[21,34,55],[1,1,-1],[34,-55,-21],[-55,21,-34]],
+[2333,[11,5,23],[29,39,48],[3,-1,-1],[-77,-184,-47],[-68,-11,-193]],
+[2339,[43,29,71],[15,33,58],[5,3,-3],[-21,-514,-549],[-294,-179,-669]],
+[2341,[3,29,7],[19,36,55],[1,1,-1],[36,-55,-19],[-55,19,-36]],
+[2347,[3,5,31],[11,42,53],[1,1,-1],[42,-53,-11],[-53,11,-42]],
+[2351,[67,13,7],[2,27,63],[9,-3,1],[-111,-323,30],[105,242,-219]],
+[2357,[11,5,7],[12,33,59],[1,5,-3],[191,-64,-43],[-203,31,-16]],
+[2371,[3,13,7],[5,46,51],[1,1,-1],[46,-51,-5],[-51,5,-46]],
+[2377,[3,5,31],[23,33,56],[1,1,-1],[33,-56,-23],[-56,23,-33]],
+[2381,[11,13,47],[27,28,57],[1,-3,1],[-167,-85,-88],[32,-55,-197]],
+[2383,[3,5,7],[13,41,54],[1,1,-1],[41,-54,-13],[-54,13,-41]],
+[2389,[3,29,23],[7,45,52],[1,1,-1],[45,-52,-7],[-52,7,-45]],
+[2393,[83,5,7],[3,36,59],[1,-5,3],[-203,-43,-4],[200,7,-55]],
+[2399,[11,13,7],[9,19,66],[1,3,-1],[86,-85,-169],[-131,-10,-161]],
+[2411,[19,13,7],[5,6,69],[3,9,-1],[306,-115,-117],[-321,97,-90]],
+[2417,[19,5,31],[17,36,57],[3,-3,1],[-180,-239,-177],[27,-85,-336]],
+[2423,[11,5,47],[29,33,54],[3,-1,-1],[-83,-178,-71],[-62,13,-199]],
+[2437,[3,5,23],[28,29,57],[1,1,-1],[29,-57,-28],[-57,28,-29]],
+[2441,[19,53,7],[27,43,48],[3,-3,1],[-215,-252,-111],[-28,-135,-321]],
+[2447,[11,5,31],[3,23,66],[1,-3,1],[-118,-89,-149],[103,-26,-181]],
+[2459,[67,13,23],[6,11,69],[17,-3,-1],[-113,-617,-70],[83,562,-275]],
+[2467,[3,5,7],[23,34,57],[1,1,-1],[34,-57,-23],[-57,23,-34]],
+[2473,[3,5,31],[17,39,56],[1,1,-1],[39,-56,-17],[-56,17,-39]],
+[2477,[19,5,7],[25,27,60],[3,-5,1],[-176,-91,73],[151,64,-133]],
+[2503,[3,5,23],[2,49,51],[1,1,-1],[49,-51,-2],[-51,2,-49]],
+[2521,[3,29,23],[15,41,56],[1,1,-1],[41,-56,-15],[-56,15,-41]],
+[2531,[11,29,47],[9,25,66],[1,-3,1],[-134,-91,-139],[89,-34,-191]],
+[2539,[3,37,7],[25,33,58],[1,1,-1],[33,-58,-25],[-58,25,-33]],
+[2543,[19,5,47],[6,17,69],[3,3,-1],[85,-183,-294],[-139,30,-327]],
+[2549,[59,29,23],[9,36,61],[15,-19,9],[-755,-471,264],[728,363,-447]],
+[2551,[3,37,7],[1,50,51],[1,1,-1],[50,-51,-1],[-51,1,-50]],
+[2557,[3,5,31],[3,49,52],[1,1,-1],[49,-52,-3],[-52,3,-49]],
+[2579,[11,13,7],[10,33,63],[3,1,-1],[23,-182,-113],[-73,17,-202]],
+[2591,[19,29,23],[30,41,51],[1,3,-3],[3,-255,-254],[-273,-114,-205]],
+[2593,[3,5,7],[16,41,57],[1,1,-1],[41,-57,-16],[-57,16,-41]],
+[2609,[19,37,7],[36,39,49],[3,1,-3],[-79,-303,-180],[-245,-48,-261]],
+[2617,[3,5,7],[27,32,59],[1,1,-1],[32,-59,-27],[-59,27,-32]],
+[2621,[11,13,7],[9,20,69],[1,3,-1],[91,-89,-176],[-136,-11,-169]],
+[2633,[11,5,23],[12,19,69],[1,3,-1],[83,-88,-181],[-143,-7,-164]],
+[2647,[3,5,31],[14,43,57],[1,1,-1],[43,-57,-14],[-57,14,-43]],
+[2657,[19,5,31],[3,51,52],[1,3,-3],[141,-260,-213],[-168,-199,-255]],
+[2659,[3,13,7],[3,50,53],[1,1,-1],[50,-53,-3],[-53,3,-50]],
+[2663,[11,5,7],[18,39,59],[1,-5,3],[-215,-22,35],[197,-17,-94]],
+[2671,[3,13,47],[5,49,54],[1,1,-1],[49,-54,-5],[-54,5,-49]],
+[2677,[3,5,7],[13,44,57],[1,1,-1],[44,-57,-13],[-57,13,-44]],
+[2683,[3,5,23],[21,38,59],[1,1,-1],[38,-59,-21],[-59,21,-38]],
+[2687,[11,5,7],[21,33,62],[1,5,-3],[194,-79,-67],[-215,46,5]],
+[2689,[3,13,23],[7,48,55],[1,1,-1],[48,-55,-7],[-55,7,-48]],
+[2693,[11,5,7],[12,39,61],[1,-5,3],[-217,-32,19],[205,-7,-80]],
+[2699,[11,13,47],[31,39,54],[3,-1,-1],[-85,-194,-61],[-70,-1,-209]],
+[2707,[3,5,7],[2,51,53],[1,1,-1],[51,-53,-2],[-53,2,-51]],
+[2711,[11,13,23],[6,25,69],[1,-3,1],[-131,-94,-151],[101,-31,-194]],
+[2713,[3,5,23],[9,47,56],[1,1,-1],[47,-56,-9],[-56,9,-47]],
+[2719,[3,13,7],[15,43,58],[1,1,-1],[43,-58,-15],[-58,15,-43]],
+[2729,[11,29,7],[16,21,69],[3,1,-1],[5,-164,-149],[-85,59,-196]],
+[2731,[3,109,23],[6,49,55],[1,1,-1],[49,-55,-6],[-55,6,-49]],
+[2741,[19,13,31],[19,39,60],[3,-3,1],[-195,-256,-183],[24,-95,-357]],
+[2749,[3,13,7],[23,37,60],[1,1,-1],[37,-60,-23],[-60,23,-37]],
+[2753,[11,5,71],[31,36,57],[3,-1,-1],[-88,-191,-73],[-67,11,-212]],
+[2767,[3,5,23],[17,42,59],[1,1,-1],[42,-59,-17],[-59,17,-42]],
+[2777,[11,5,7],[3,19,72],[5,3,-1],[116,-191,7],[-119,172,-79]],
+[2789,[59,13,7],[13,15,72],[9,-3,-1],[-120,-353,-21],[81,308,-195]],
+[2791,[3,53,7],[30,31,61],[1,1,-1],[31,-61,-30],[-61,30,-31]],
+[2797,[3,5,23],[28,33,61],[1,1,-1],[33,-61,-28],[-61,28,-33]],
+[2801,[43,13,31],[7,48,57],[3,15,-13],[708,-347,-237],[-771,-85,-276]],
+[2803,[3,5,7],[27,34,61],[1,1,-1],[34,-61,-27],[-61,27,-34]],
+[2819,[11,13,7],[21,29,66],[1,-3,1],[-166,-95,-119],[61,-50,-211]],
+[2833,[3,5,7],[24,37,61],[1,1,-1],[37,-61,-24],[-61,24,-37]],
+[2837,[19,5,71],[24,43,57],[3,-3,1],[-215,-267,-156],[-1,-120,-357]],
+[2843,[11,5,23],[14,27,69],[3,1,-1],[13,-178,-139],[-83,43,-206]],
+[2851,[3,37,23],[14,45,59],[1,1,-1],[45,-59,-14],[-59,14,-45]],
+[2857,[3,5,23],[8,49,57],[1,1,-1],[49,-57,-8],[-57,8,-49]],
+[2861,[11,29,7],[3,23,72],[1,3,-1],[112,-95,-173],[-127,-20,-187]],
+[2879,[43,13,31],[3,50,57],[3,-15,13],[-766,-291,-159],[739,-159,-354]],
+[2887,[3,5,7],[29,33,62],[1,1,-1],[33,-62,-29],[-62,29,-33]],
+[2897,[11,5,7],[5,12,75],[3,5,-1],[191,-121,-32],[-196,109,-43]],
+[2903,[59,5,7],[9,10,75],[5,3,-1],[113,-197,-26],[-122,187,-49]],
+[2909,[11,37,23],[3,25,72],[1,-3,1],[-128,-97,-163],[113,-28,-197]],
+[2917,[3,5,7],[12,47,59],[1,1,-1],[47,-59,-12],[-59,12,-47]],
+[2927,[11,5,31],[2,51,57],[3,1,-1],[49,-214,-67],[-59,-41,-218]],
+[2939,[43,29,7],[3,45,62],[13,-5,3],[-239,-646,-41],[206,151,-641]],
+[2953,[3,5,7],[11,48,59],[1,1,-1],[48,-59,-11],[-59,11,-48]],
+[2957,[11,5,7],[27,33,64],[1,5,-3],[196,-89,-83],[-223,56,19]],
+[2963,[11,5,23],[18,29,69],[1,-3,1],[-163,-98,-131],[73,-47,-214]],
+[2969,[19,13,31],[12,13,75],[3,3,-1],[65,-177,-336],[-173,60,-339]],
+[2971,[3,13,7],[1,54,55],[1,1,-1],[54,-55,-1],[-55,1,-54]],
+[2999,[19,29,7],[7,18,75],[3,3,-1],[90,-197,-321],[-153,35,-354]],
+[3001,[3,13,7],[16,45,61],[1,1,-1],[45,-61,-16],[-61,16,-45]],
+[3011,[19,13,23],[6,19,75],[3,3,-1],[95,-201,-318],[-149,30,-357]],
+[3019,[3,29,31],[25,38,63],[1,1,-1],[38,-63,-25],[-63,25,-38]],
+[3023,[11,5,7],[6,39,67],[1,5,-3],[223,-62,-29],[-229,23,-38]],
+[3037,[3,5,7],[4,53,57],[1,1,-1],[53,-57,-4],[-57,4,-53]],
+[3041,[11,53,7],[32,33,63],[3,-1,-1],[-95,-193,-92],[-65,28,-223]],
+[3049,[3,13,31],[23,40,63],[1,1,-1],[40,-63,-23],[-63,23,-40]],
+[3061,[3,13,31],[11,49,60],[1,1,-1],[49,-60,-11],[-60,11,-49]],
+[3067,[3,5,31],[22,41,63],[1,1,-1],[41,-63,-22],[-63,22,-41]],
+[3079,[3,13,7],[17,45,62],[1,1,-1],[45,-62,-17],[-62,17,-45]],
+[3083,[11,5,7],[10,21,75],[3,-5,1],[-203,-118,19],[193,97,-94]],
+[3089,[11,13,23],[11,36,69],[3,1,-1],[25,-199,-124],[-80,19,-221]],
+[3109,[3,13,71],[20,43,63],[1,1,-1],[43,-63,-20],[-63,20,-43]],
+[3119,[43,53,23],[39,46,51],[3,3,-5],[-218,-657,-525],[-601,-309,-546]],
+[3121,[3,29,7],[25,39,64],[1,1,-1],[39,-64,-25],[-64,25,-39]],
+[3137,[43,5,31],[1,33,72],[3,-11,5],[-485,-320,-413],[472,-109,-523]],
+[3163,[3,5,7],[6,53,59],[1,1,-1],[53,-59,-6],[-59,6,-53]],
+[3167,[107,5,7],[9,42,67],[1,-5,3],[-235,-41,10],[226,-1,-77]],
+[3169,[3,29,7],[32,33,65],[1,1,-1],[33,-65,-32],[-65,32,-33]],
+[3181,[3,101,7],[29,36,65],[1,1,-1],[36,-65,-29],[-65,29,-36]],
+[3187,[3,5,47],[17,46,63],[1,1,-1],[46,-63,-17],[-63,17,-46]],
+[3191,[11,13,7],[10,39,69],[3,1,-1],[29,-206,-119],[-79,11,-226]],
+[3203,[19,5,79],[21,51,58],[1,3,-3],[69,-290,-267],[-258,-169,-255]],
+[3209,[19,13,7],[12,55,57],[9,-3,1],[-131,-333,180],[95,168,-351]],
+[3217,[3,5,23],[16,47,63],[1,1,-1],[47,-63,-16],[-63,16,-47]],
+[3221,[11,29,71],[13,33,72],[3,1,-1],[20,-197,-137],[-85,32,-223]],
+[3229,[3,13,47],[7,53,60],[1,1,-1],[53,-60,-7],[-60,7,-53]],
+[3251,[67,29,7],[29,30,69],[9,-11,1],[-554,-461,-85],[235,131,-674]],
+[3253,[3,5,7],[9,52,61],[1,1,-1],[52,-61,-9],[-61,9,-52]],
+[3257,[11,5,23],[27,32,69],[1,-3,1],[-187,-101,-116],[52,-59,-229]],
+[3259,[3,29,167],[23,42,65],[1,1,-1],[42,-65,-23],[-65,23,-42]],
+[3271,[3,13,23],[31,35,66],[1,1,-1],[35,-66,-31],[-66,31,-35]],
+[3299,[43,37,23],[6,39,71],[29,1,-3],[73,-1175,314],[-115,902,-811]],
+[3301,[3,37,31],[21,44,65],[1,1,-1],[44,-65,-21],[-65,21,-44]],
+[3307,[3,5,7],[1,57,58],[1,1,-1],[57,-58,-1],[-58,1,-57]],
+[3313,[3,5,31],[3,56,59],[1,1,-1],[56,-59,-3],[-59,3,-56]],
+[3319,[3,53,23],[13,50,63],[1,1,-1],[50,-63,-13],[-63,13,-50]],
+[3323,[11,5,7],[15,39,70],[1,5,-3],[226,-77,-53],[-241,38,-17]],
+[3329,[19,61,23],[24,51,59],[1,3,-3],[57,-295,-276],[-273,-164,-255]],
+[3331,[3,53,7],[25,41,66],[1,1,-1],[41,-66,-25],[-66,25,-41]],
+[3343,[3,5,31],[7,54,61],[1,1,-1],[54,-61,-7],[-61,7,-54]],
+[3347,[11,5,31],[9,23,78],[1,3,-1],[106,-101,-197],[-151,-14,-193]],
+[3359,[11,13,7],[3,25,78],[1,3,-1],[122,-103,-187],[-137,-22,-203]],
+[3361,[3,13,31],[15,49,64],[1,1,-1],[49,-64,-15],[-64,15,-49]],
+[3371,[11,53,31],[35,51,54],[3,-1,-1],[-89,-226,-41],[-86,-29,-229]],
+[3373,[3,5,7],[31,36,67],[1,1,-1],[36,-67,-31],[-67,31,-36]],
+[3389,[11,37,47],[35,48,57],[3,-1,-1],[-92,-223,-53],[-83,-17,-232]],
+[3391,[3,13,7],[6,55,61],[1,1,-1],[55,-61,-6],[-61,6,-55]],
+[3407,[19,5,7],[3,42,71],[1,5,-3],[239,-61,-22],[-242,19,-49]],
+[3413,[11,5,31],[11,39,72],[3,1,-1],[28,-211,-127],[-83,16,-233]],
+[3433,[3,5,7],[13,51,64],[1,1,-1],[51,-64,-13],[-64,13,-51]],
+[3449,[43,29,7],[9,24,79],[13,5,-3],[184,-659,-301],[-283,395,-568]],
+[3457,[3,5,7],[24,43,67],[1,1,-1],[43,-67,-24],[-67,24,-43]],
+[3461,[43,29,7],[12,53,63],[13,3,-5],[161,-731,-20],[-293,148,-673]],
+[3463,[3,5,7],[19,47,66],[1,1,-1],[47,-66,-19],[-66,19,-47]],
+[3467,[19,5,23],[3,29,78],[3,-3,1],[-145,-246,-303],[118,-15,-399]],
+[3469,[3,13,23],[33,35,68],[1,1,-1],[35,-68,-33],[-68,33,-35]],
+[3491,[11,13,7],[5,51,66],[3,1,-1],[46,-229,-91],[-71,-26,-239]],
+[3499,[3,13,7],[22,45,67],[1,1,-1],[45,-67,-22],[-67,22,-45]],
+[3511,[3,29,23],[14,51,65],[1,1,-1],[51,-65,-14],[-65,14,-51]],
+[3517,[3,5,7],[27,41,68],[1,1,-1],[41,-68,-27],[-68,27,-41]],
+[3527,[43,5,7],[3,22,81],[5,3,-1],[131,-215,10],[-134,193,-91]],
+[3529,[3,13,23],[8,55,63],[1,1,-1],[55,-63,-8],[-63,8,-55]],
+[3533,[67,5,7],[8,21,81],[3,-5,1],[-217,-128,11],[209,107,-92]],
+[3539,[19,37,23],[21,54,61],[1,3,-3],[78,-305,-279],[-267,-181,-270]],
+[3541,[3,13,7],[1,59,60],[1,1,-1],[59,-60,-1],[-60,1,-59]],
+[3547,[3,5,7],[3,58,61],[1,1,-1],[58,-61,-3],[-61,3,-58]],
+[3557,[11,5,23],[7,48,69],[3,1,-1],[41,-227,-104],[-76,-13,-241]],
+[3559,[3,29,7],[5,57,62],[1,1,-1],[57,-62,-5],[-62,5,-57]],
+[3571,[3,37,31],[34,35,69],[1,1,-1],[35,-69,-34],[-69,34,-35]],
+[3581,[19,13,71],[31,51,60],[3,-3,1],[-255,-304,-147],[-24,-155,-393]],
+[3583,[3,5,7],[31,38,69],[1,1,-1],[38,-69,-31],[-69,31,-38]],
+[3593,[43,5,23],[20,45,69],[3,-9,5],[-513,-256,-153],[333,-149,-468]],
+[3607,[3,5,23],[18,49,67],[1,1,-1],[49,-67,-18],[-67,18,-49]],
+[3613,[3,5,31],[28,41,69],[1,1,-1],[41,-69,-28],[-69,28,-41]],
+[3617,[11,5,7],[31,33,72],[3,-5,1],[-212,-109,91],[181,76,-163]],
+[3623,[11,5,31],[3,26,81],[1,3,-1],[127,-107,-194],[-142,-23,-211]],
+[3631,[3,37,7],[11,54,65],[1,1,-1],[54,-65,-11],[-65,11,-54]],
+[3637,[3,5,79],[21,47,68],[1,1,-1],[47,-68,-21],[-68,21,-47]],
+[3643,[3,5,7],[26,43,69],[1,1,-1],[43,-69,-26],[-69,26,-43]],
+[3659,[19,13,7],[3,35,78],[9,-3,1],[-139,-402,45],[130,297,-279]],
+[3671,[19,13,7],[9,50,69],[9,-3,1],[-142,-381,135],[115,231,-342]],
+[3673,[3,5,7],[16,51,67],[1,1,-1],[51,-67,-16],[-67,16,-51]],
+[3677,[11,5,23],[3,28,81],[1,-3,1],[-143,-109,-184],[128,-31,-221]],
+[3691,[3,29,23],[31,39,70],[1,1,-1],[39,-70,-31],[-70,31,-39]],
+[3697,[3,5,23],[7,57,64],[1,1,-1],[57,-64,-7],[-64,7,-57]],
+[3701,[11,29,7],[20,21,81],[3,1,-1],[1,-184,-181],[-101,79,-224]],
+[3709,[3,29,7],[15,52,67],[1,1,-1],[52,-67,-15],[-67,15,-52]],
+[3719,[11,37,31],[6,29,81],[1,-3,1],[-151,-110,-179],[121,-35,-226]],
+[3727,[3,5,7],[22,47,69],[1,1,-1],[47,-69,-22],[-69,22,-47]],
+[3733,[3,5,23],[4,59,63],[1,1,-1],[59,-63,-4],[-63,4,-59]],
+[3739,[3,13,47],[27,43,70],[1,1,-1],[43,-70,-27],[-70,27,-43]],
+[3761,[67,37,71],[15,39,76],[3,-7,3],[-572,-735,-1143],[77,-552,-1365]],
+[3767,[11,5,79],[37,54,57],[3,-1,-1],[-94,-239,-43],[-91,-31,-242]],
+[3769,[3,37,7],[8,57,65],[1,1,-1],[57,-65,-8],[-65,8,-57]],
+[3779,[19,37,7],[15,58,63],[1,3,-3],[114,-315,-277],[-249,-207,-290]],
+[3793,[3,5,7],[32,39,71],[1,1,-1],[39,-71,-32],[-71,32,-39]],
+[3797,[19,5,7],[3,23,84],[5,3,-1],[136,-223,11],[-139,200,-95]],
+[3803,[59,5,31],[15,55,66],[11,3,-5],[139,-758,-149],[-334,43,-709]],
+[3821,[11,53,7],[37,48,63],[3,-1,-1],[-100,-233,-67],[-85,-7,-248]],
+[3823,[3,5,23],[29,42,71],[1,1,-1],[42,-71,-29],[-71,29,-42]],
+[3833,[11,5,23],[12,31,81],[1,-3,1],[-167,-112,-169],[107,-43,-236]],
+[3847,[3,5,31],[2,61,63],[1,1,-1],[61,-63,-2],[-63,2,-61]],
+[3851,[11,53,23],[5,54,69],[3,1,-1],[49,-241,-94],[-74,-29,-251]],
+[3853,[3,5,7],[27,44,71],[1,1,-1],[44,-71,-27],[-71,27,-44]],
+[3863,[19,5,7],[27,39,74],[1,5,-3],[230,-97,-85],[-257,58,11]],
+[3877,[3,5,7],[17,52,69],[1,1,-1],[52,-69,-17],[-69,17,-52]],
+[3881,[11,13,7],[9,25,84],[1,3,-1],[116,-109,-211],[-161,-16,-209]],
+[3889,[3,13,47],[35,37,72],[1,1,-1],[37,-72,-35],[-72,35,-37]],
+[3907,[3,5,23],[1,62,63],[1,1,-1],[62,-63,-1],[-63,1,-62]],
+[3911,[19,13,7],[19,30,81],[9,-3,-1],[-135,-419,42],[78,329,-285]],
+[3917,[11,5,23],[7,51,72],[3,1,-1],[44,-239,-107],[-79,-16,-253]],
+[3919,[3,13,7],[10,57,67],[1,1,-1],[57,-67,-10],[-67,10,-57]],
+[3923,[19,5,7],[9,14,87],[5,3,-1],[133,-229,-22],[-142,215,-65]],
+[3929,[43,29,23],[19,21,84],[21,-15,-1],[-648,-923,237],[591,860,-489]],
+[3931,[3,13,23],[19,51,70],[1,1,-1],[51,-70,-19],[-70,19,-51]],
+[3943,[3,5,23],[7,59,66],[1,1,-1],[59,-66,-7],[-66,7,-59]],
+[3947,[11,5,7],[1,18,87],[3,-5,1],[-227,-139,-14],[226,121,-73]],
+[3967,[3,5,7],[9,58,67],[1,1,-1],[58,-67,-9],[-67,9,-58]],
+[3989,[59,13,7],[3,20,87],[9,3,-1],[136,-423,-45],[-145,363,-216]],
+[4001,[19,37,23],[12,17,87],[3,3,-1],[85,-213,-384],[-193,60,-399]],
+[4003,[3,5,7],[34,39,73],[1,1,-1],[39,-73,-34],[-73,34,-39]],
+[4007,[11,5,7],[29,33,78],[3,-5,1],[-226,-119,83],[197,86,-161]],
+[4013,[11,5,23],[4,57,69],[3,1,-1],[53,-248,-89],[-73,-37,-256]],
+[4019,[11,13,23],[27,35,78],[1,-3,1],[-202,-113,-137],[67,-62,-253]],
+[4021,[3,29,7],[20,51,71],[1,1,-1],[51,-71,-20],[-71,20,-51]],
+[4027,[3,5,71],[31,42,73],[1,1,-1],[42,-73,-31],[-73,31,-42]],
+[4049,[11,13,7],[9,31,84],[1,-3,1],[-164,-115,-181],[119,-40,-239]],
+[4051,[3,13,7],[5,61,66],[1,1,-1],[61,-66,-5],[-66,5,-61]],
+[4057,[3,5,31],[23,49,72],[1,1,-1],[49,-72,-23],[-72,23,-49]],
+[4073,[11,5,7],[35,36,75],[3,-5,1],[-223,-113,104],[188,77,-179]],
+[4079,[11,29,7],[21,34,81],[1,-3,1],[-191,-115,-154],[86,-55,-251]],
+[4091,[19,29,7],[21,46,75],[3,-3,1],[-230,-309,-237],[41,-105,-438]],
+[4093,[3,5,7],[9,59,68],[1,1,-1],[59,-68,-9],[-68,9,-59]],
+[4099,[3,29,23],[2,63,65],[1,1,-1],[63,-65,-2],[-65,2,-63]],
+[4111,[3,53,23],[35,39,74],[1,1,-1],[39,-74,-35],[-74,35,-39]],
+[4127,[19,5,23],[3,26,87],[3,3,-1],[130,-249,-357],[-157,15,-426]],
+[4129,[3,13,7],[25,48,73],[1,1,-1],[48,-73,-25],[-73,25,-48]],
+[4133,[59,5,7],[11,24,87],[3,-5,1],[-235,-137,20],[224,113,-107]],
+[4139,[11,13,23],[14,39,81],[3,1,-1],[25,-226,-151],[-95,31,-254]],
+[4153,[3,5,31],[24,49,73],[1,1,-1],[49,-73,-24],[-73,24,-49]],
+[4157,[59,5,7],[9,48,77],[1,-5,3],[-269,-49,8],[260,1,-85]],
+[4159,[3,29,23],[13,57,70],[1,1,-1],[57,-70,-13],[-70,13,-57]],
+[4177,[3,5,7],[19,53,72],[1,1,-1],[53,-72,-19],[-72,19,-53]],
+[4201,[3,13,23],[15,56,71],[1,1,-1],[56,-71,-15],[-71,15,-56]],
+[4211,[11,61,31],[18,23,87],[1,3,-1],[97,-110,-233],[-187,-5,-202]],
+[4217,[11,5,7],[28,33,81],[3,-5,1],[-233,-124,79],[205,91,-160]],
+[4219,[3,13,7],[37,38,75],[1,1,-1],[38,-75,-37],[-75,37,-38]],
+[4229,[11,149,23],[5,57,72],[3,1,-1],[52,-253,-97],[-77,-32,-263]],
+[4231,[3,13,7],[34,41,75],[1,1,-1],[41,-75,-34],[-75,34,-41]],
+[4241,[19,37,7],[47,48,63],[3,1,-3],[-108,-381,-235],[-315,-51,-332]],
+[4243,[3,5,23],[14,57,71],[1,1,-1],[57,-71,-14],[-71,14,-57]],
+[4253,[19,5,23],[9,37,84],[3,-3,1],[-185,-288,-309],[104,-45,-447]],
+[4259,[83,13,7],[18,25,87],[9,-3,-1],[-145,-438,9],[91,363,-270]],
+[4261,[3,29,7],[31,44,75],[1,1,-1],[44,-75,-31],[-75,31,-44]],
+[4271,[11,13,31],[33,37,78],[1,-3,1],[-218,-115,-127],[53,-70,-263]],
+[4273,[3,5,7],[8,61,69],[1,1,-1],[61,-69,-8],[-69,8,-61]],
+[4283,[11,5,7],[5,21,90],[3,-5,1],[-238,-143,-1],[233,122,-89]],
+[4289,[59,29,7],[9,24,89],[5,-13,3],[-664,-341,-371],[565,77,-608]],
+[4297,[3,5,7],[3,64,67],[1,1,-1],[64,-67,-3],[-67,3,-64]],
+[4327,[3,5,71],[7,62,69],[1,1,-1],[62,-69,-7],[-69,7,-62]],
+[4337,[11,5,47],[9,32,87],[1,-3,1],[-169,-119,-188],[124,-41,-247]],
+[4339,[3,29,7],[18,55,73],[1,1,-1],[55,-73,-18],[-73,18,-55]],
+[4349,[11,13,199],[20,27,87],[3,1,-1],[7,-208,-187],[-107,73,-248]],
+[4357,[3,5,7],[33,43,76],[1,1,-1],[43,-76,-33],[-76,33,-43]],
+[4363,[3,5,31],[21,53,74],[1,1,-1],[53,-74,-21],[-74,21,-53]],
+[4373,[59,5,7],[36,39,77],[1,5,-3],[233,-112,-109],[-269,73,32]],
+[4391,[59,29,23],[18,63,67],[19,-15,9],[-813,-650,633],[759,461,-834]],
+[4397,[43,5,31],[12,27,89],[11,5,-3],[185,-683,-460],[-341,332,-697]],
+[4409,[11,13,7],[40,57,63],[3,-1,-1],[-103,-257,-52],[-97,-28,-263]],
+[4421,[43,37,23],[9,56,75],[11,21,-17],[1232,-685,-49],[-1295,293,-476]],
+[4423,[3,5,7],[1,66,67],[1,1,-1],[66,-67,-1],[-67,1,-66]],
+[4441,[3,13,7],[5,64,69],[1,1,-1],[64,-69,-5],[-69,5,-64]],
+[4447,[3,5,47],[38,39,77],[1,1,-1],[39,-77,-38],[-77,38,-39]],
+[4451,[19,13,7],[18,57,73],[9,1,-3],[95,-441,138],[-149,270,-357]],
+[4457,[19,5,7],[11,12,93],[3,5,-1],[233,-151,-56],[-244,139,-37]],
+[4463,[19,5,31],[39,54,67],[1,3,-3],[6,-335,-333],[-357,-151,-270]],
+[4481,[11,29,23],[40,51,69],[3,-1,-1],[-109,-251,-76],[-91,-4,-269]],
+[4483,[3,5,7],[9,62,71],[1,1,-1],[62,-71,-9],[-71,9,-62]],
+[4493,[11,5,7],[9,16,93],[5,3,-1],[143,-245,-20],[-152,229,-73]],
+[4507,[3,5,7],[17,57,74],[1,1,-1],[57,-74,-17],[-74,17,-57]],
+[4513,[3,5,7],[11,61,72],[1,1,-1],[61,-72,-11],[-72,11,-61]],
+[4517,[107,5,31],[13,36,87],[3,11,-5],[484,-397,-583],[-653,-71,-548]],
+[4519,[3,13,23],[30,47,77],[1,1,-1],[47,-77,-30],[-77,30,-47]],
+[4523,[19,5,23],[21,62,69],[1,3,-3],[102,-345,-311],[-291,-213,-310]],
+[4547,[11,5,31],[33,38,81],[1,-3,1],[-223,-119,-134],[58,-71,-271]],
+[4549,[3,37,7],[13,60,73],[1,1,-1],[60,-73,-13],[-73,13,-60]],
+[4561,[3,13,23],[19,56,75],[1,1,-1],[56,-75,-19],[-75,19,-56]],
+[4567,[3,5,7],[37,41,78],[1,1,-1],[41,-78,-37],[-78,37,-41]],
+[4583,[19,5,7],[18,51,79],[1,-5,3],[-283,-38,31],[265,-13,-110]],
+[4591,[3,13,7],[15,59,74],[1,1,-1],[59,-74,-15],[-74,15,-59]],
+[4597,[3,5,7],[12,61,73],[1,1,-1],[61,-73,-12],[-73,12,-61]],
+[4603,[3,5,31],[26,51,77],[1,1,-1],[51,-77,-26],[-77,26,-51]],
+[4621,[3,13,23],[21,55,76],[1,1,-1],[55,-76,-21],[-76,21,-55]],
+[4637,[19,5,7],[9,48,83],[1,5,-3],[275,-79,-40],[-284,31,-43]],
+[4639,[3,13,7],[17,58,75],[1,1,-1],[58,-75,-17],[-75,17,-58]],
+[4643,[11,5,23],[41,57,66],[3,-1,-1],[-107,-262,-59],[-98,-23,-271]],
+[4649,[67,13,31],[21,64,69],[3,-15,13],[-1028,-255,-57],[839,-321,-564]],
+[4651,[3,29,7],[6,65,71],[1,1,-1],[65,-71,-6],[-71,6,-65]],
+[4657,[3,5,23],[24,53,77],[1,1,-1],[53,-77,-24],[-77,24,-53]],
+[4663,[3,5,23],[29,49,78],[1,1,-1],[49,-78,-29],[-78,29,-49]],
+[4673,[11,5,31],[16,39,87],[3,1,-1],[23,-236,-167],[-103,41,-268]],
+[4679,[11,29,7],[41,54,69],[3,-1,-1],[-110,-259,-71],[-95,-11,-274]],
+[4691,[11,13,23],[7,57,78],[3,1,-1],[50,-263,-113],[-85,-22,-277]],
+[4703,[43,5,7],[9,51,82],[1,-5,3],[-286,-53,7],[277,2,-89]],
+[4721,[19,13,7],[17,63,72],[9,1,-3],[105,-444,167],[-156,255,-383]],
+[4723,[3,5,7],[33,46,79],[1,1,-1],[46,-79,-33],[-79,33,-46]],
+[4729,[3,29,23],[7,65,72],[1,1,-1],[65,-72,-7],[-72,7,-65]],
+[4733,[11,5,31],[41,51,72],[3,-1,-1],[-113,-256,-83],[-92,1,-277]],
+[4751,[19,13,7],[18,23,93],[9,-3,-1],[-155,-462,-9],[101,393,-270]],
+[4759,[3,29,7],[25,53,78],[1,1,-1],[53,-78,-25],[-78,25,-53]],
+[4783,[3,5,23],[11,63,74],[1,1,-1],[63,-74,-11],[-74,11,-63]],
+[4787,[43,5,7],[14,27,93],[3,-5,1],[-253,-146,29],[239,119,-122]],
+[4789,[3,13,23],[20,57,77],[1,1,-1],[57,-77,-20],[-77,20,-57]],
+[4793,[19,5,7],[9,17,96],[5,3,-1],[148,-253,-19],[-157,236,-77]],
+[4799,[11,13,23],[18,25,93],[1,3,-1],[107,-118,-247],[-197,-7,-218]],
+[4801,[3,53,7],[39,41,80],[1,1,-1],[41,-80,-39],[-80,39,-41]],
+[4813,[3,5,47],[28,51,79],[1,1,-1],[51,-79,-28],[-79,28,-51]],
+[4817,[43,5,23],[16,27,93],[9,5,-3],[201,-564,-337],[-345,321,-500]],
+[4831,[3,13,31],[1,69,70],[1,1,-1],[69,-70,-1],[-70,1,-69]],
+[4861,[3,29,7],[15,61,76],[1,1,-1],[61,-76,-15],[-76,15,-61]],
+[4871,[11,37,7],[27,38,87],[1,-3,1],[-217,-125,-158],[82,-65,-277]],
+[4877,[11,5,7],[15,48,85],[1,5,-3],[277,-89,-56],[-292,41,-29]],
+[4889,[11,29,7],[11,51,84],[3,1,-1],[40,-259,-139],[-95,4,-281]],
+[4903,[3,5,7],[2,69,71],[1,1,-1],[69,-71,-2],[-71,2,-69]],
+[4909,[3,13,23],[17,60,77],[1,1,-1],[60,-77,-17],[-77,17,-60]],
+[4919,[19,13,7],[26,51,81],[9,-3,-1],[-135,-454,147],[57,301,-390]],
+[4931,[11,53,7],[22,27,93],[3,1,-1],[5,-218,-203],[-115,83,-262]],
+[4933,[3,5,7],[37,44,81],[1,1,-1],[44,-81,-37],[-81,37,-44]],
+[4937,[11,5,23],[8,57,81],[3,1,-1],[49,-268,-121],[-89,-17,-284]],
+[4943,[11,5,23],[9,34,93],[1,-3,1],[-179,-127,-202],[134,-43,-263]],
+[4951,[3,13,31],[35,46,81],[1,1,-1],[46,-81,-35],[-81,35,-46]],
+[4957,[3,5,47],[13,63,76],[1,1,-1],[63,-76,-13],[-76,13,-63]],
+[4967,[67,5,23],[3,30,95],[5,9,-3],[459,-377,-366],[-486,107,-489]],
+[4969,[3,29,7],[27,53,80],[1,1,-1],[53,-80,-27],[-80,27,-53]],
+[4973,[11,5,7],[37,39,84],[3,-5,1],[-248,-127,109],[211,88,-193]],
+[4987,[3,5,7],[22,57,79],[1,1,-1],[57,-79,-22],[-79,22,-57]],
+[4993,[3,5,47],[32,49,81],[1,1,-1],[49,-81,-32],[-81,32,-49]],
+[4999,[3,13,127],[15,62,77],[1,1,-1],[62,-77,-15],[-77,15,-62]]
+]</script>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const read = id => JSON.parse($(id).textContent);
+const cases = new Map(read("cases").map(row => [row[0], row]));
+const composites = read("composites");
+const spatial = read("spatial");
+const tags = ["A","B","C"];
+const presets = [...document.querySelectorAll("#controls .presets button")];
+const minus = n => String(n).replace("-","−");
+const add = (a,b) => a.map((x,i) => x + b[i]);
+const mul = (k,v) => v.map(x => k*x);
+const dot = (a,b) => a.reduce((s,x,i) => s+x*b[i],0);
+const norm = v => dot(v,v);
+const cross = (a,b) => [a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+const zero = [0,0,0];
+const gcd = (a,b) => b ? gcd(b,a%b) : Math.abs(a);
+function triple(v,den=1) {
+  const g = v.reduce(gcd,den);
+  return "(" + v.map(x=>minus(x/g)).join(", ") + ")" + (den===g ? "" : "/"+den/g);
+}
+const subscript = n => [...String(n)].map(c => "₀₁₂₃₄₅₆₇₈₉"[+c]).join("");
+function check(ok,msg) {
+  if (!ok) throw Error(msg);
+}
+function root(t,q) {
+  for (let x=0; 2*x<=q; ++x) if ((x*x+t)%q===0) return x;
+  return null;
+}
+function isPrime(q) {
+  for(let k=2; k*k<=q; ++k) if(q%k===0) return false;
+  return q>1;
+}
+// All computations through the position list are integral, in units of 1/c.
+function makeWalk(p) {
+  const [,q,e,n,bNumer,cNumer] = cases.get(p);
+  const t = 2*p;
+  const [a3,a5,a7] = q, pair = Math.max(a5,a7);
+  const r = Math.min(a3,pair), d = r===a3 ? 1 : Math.min(a5,a7);
+  const tests = [3,5,7].map((res,i) => {
+    const tried = [];
+    for(let v=res; v<=q[i]; v+=8) {
+      if(!isPrime(v)) continue;
+      const x = root(t,v);
+      tried.push(v);
+      if(x!==null){
+        check(v===q[i],"Incorrect first prime");
+        return {res,tried,v,x,remainder:x*x%v,winner: v===r || v===d};
+      }
+    }
+    throw Error("No eligible prime");
+  });
+  return buildWalk({p,t,q,pair,r,d,tests}, e,n,bNumer,cNumer);
+}
+function makeGap(index) {
+  const [P,r,e,n,bNumer,cNumer] = composites[index];
+  const m=5*P, t=2*m, d=1, rows=[];
+  check(isPrime(P) && isPrime(r) && P>r && P%210===37, "Composite parameters");
+  for(let q=3;q<=r;q+=2) {
+    if(isPrime(q)) rows.push({q,x:root(t,q),rem:(q-t%q)%q});
+  }
+  const hits=rows.filter(v=>v.x!==null).map(v=>v.q);
+  check(hits.join(",")===[5,7,r].join(",") && r%8===3 && root(14*P,5)===null,"Lower bound");
+  check(index===0 ? (P+2)%r===6 : (P+2)%r===0, "Residue at r");
+  return buildWalk({index,P,m,t,r,d,rows},e,n,bNumer,cNumer);
+}
+function buildWalk(spec,e,n,bNumer,cNumer){
+  const {t,r,d}=spec;
+  const s=(r-d)/2, c=(r+d)/4, D=r*d, w=cross(n,e);
+  const vectors=[mul(c,e),bNumer,cNumer], counts=[s,c,c];
+  check(Number.isInteger(s) && Number.isInteger(c) && s>0 && c>0 && s+2*c===r && s*s+D===4*c*c,"Parameters");
+  check(norm(e)===t && norm(n)===D && dot(n,e)===0,"Plane");
+  const points=[zero], steps=[];
+  vectors.forEach((v,i)=>{
+    check(norm(v)===t*c*c && dot(n,v)===0,"Step norm or plane");
+    if(i) check(norm(add(add(mul(2,v),mul(s,e)),mul(i===1?-1:1,w)))===0,"Direction");
+    for(let j=0; j<counts[i]; ++j){
+      steps.push(i);
+      points.push(add(points[points.length-1],v));
+    }
+  });
+  check(points.length===r+1 && norm(points[r])===0,"Closure");
+  return {...spec,D,s,c,e,n,w,vectors,counts,points,steps};
+}
+let de = true, walk = makeWalk(5), k = walk.r;
+const tr = (g,b) => de?g:b;
+const txt = (id,value) => { $(id).textContent=value; };
+const html = (id,value) => { $(id).innerHTML=value; };
+const fmt = value => String(value).replace(/\B(?=(\d{3})+(?!\d))/g,"\u202f");
+let primeChoice=5, primeStep=7, gapChoice=0, gapStep=11;
+function switchView(intoGap){
+  if(intoGap===!!walk.P) return;
+  if(intoGap){
+    primeChoice=walk.p; primeStep=k;
+    walk=makeGap(gapChoice); k=gapStep;
+  } else {
+    gapChoice=walk.index; gapStep=k;
+    walk=makeWalk(primeChoice); k=primeStep;
+  }
+  render();
+}
+function drawGap(){
+  const {r,P,m,t,index,rows}=walk;
+  html("heading",tr('<em>'+r+'</em> Schritte statt 7','<em>'+r+'</em> steps instead of 7'));
+  html("gapLead",tr(
+    'Satz C setzt eine <strong>ungerade Primzahl</strong> voraus. Auf <span class="productTerm"><i>m</i> = 5 × '+fmt(P)+'</span> ist er daher nicht anwendbar. Der Ausdruck ergibt 7. In einer Ebene mit rationalen Koordinaten braucht der kürzeste ungerade Rückweg '+r+' Schritte.',
+    'Theorem C requires an <strong>odd prime</strong>, so it does not apply to <span class="productTerm"><i>m</i> = 5 × '+fmt(P)+'</span>. The expression gives 7. The shortest odd return in one plane with rational coordinates takes '+r+' steps.'));
+  document.querySelectorAll("#gapControls button[value]").forEach(b=>b.setAttribute("aria-pressed",String(+b.value===index)));
+  $("jump").href="#gapBound";
+  txt("jumpText",tr("Warum "+r+"?","Why "+r+"?"));
+  html("length","√(2<i>m</i>) = √"+fmt(t));
+  html("gapReasons",tr(
+    'Für <i>t</i> = 2<i>m</i> = '+fmt(t)+' prüfen wir, ob −<i>t</i> modulo einer Primzahl <i>q</i> ein Quadrat ist. Bei 3, 5 und 7 ergeben sich die Reste 2, 0 und 1. Die 3 fällt aus. Die 5 und die 7 passen.',
+    'For <i>t</i> = 2<i>m</i> = '+fmt(t)+' we ask whether −<i>t</i> is a square modulo a prime <i>q</i>. At 3, 5 and 7 the remainders are 2, 0 and 1. The prime 3 fails. Both 5 and 7 pass.'));
+  txt("expr","min("+r+", max(5, 7)) = 7");
+  html("gapActual",tr(
+    'Die ersten Treffer mit Rest 3, 5 und 7 modulo 8 sind '+r+', 5 und 7. Die 7 ist hier nur eine untere Schranke. Tatsächlich gilt <strong><i>f</i><sub>ℚ</sub>('+fmt(t)+') = '+r+'</strong>.',
+    'The first hits in classes 3, 5 and 7 modulo 8 are '+r+', 5 and 7. Here 7 is only a lower bound. The actual minimum is <strong><i>f</i><sub>ℚ</sub>('+fmt(t)+') = '+r+'</strong>.'));
+  html("bars",composites.map(([prime,v],i)=>
+    '<div class="barrow'+(i===index?' chosen':'')+'"><span><i>m</i> = '+fmt(5*prime)+'</span>'+
+    '<span class="track" aria-hidden="true"><span style="width:'+100*v/59+'%"></span></span>'+
+    '<strong>'+v+'</strong></div>').join(""));
+  txt("fiveTest","−14 × "+fmt(P)+" ≡ 2 (mod 5)");
+  txt("limitTitle",tr("Warum mindestens "+r+"?","Why at least "+r+"?"));
+  const rejected=rows.filter(v=>v.q>7 && v.q<r).length;
+  txt("limitText",tr(
+    "Jeder ungerade Rückweg mit k Schritten verlangt also einen Treffer bei einer Primzahl q mit 7 < q ≤ k. "+
+    (rejected?"Alle "+rejected+" Primzahlen zwischen 7 und "+r+" scheitern. ":"")+
+    "Der erste Treffer oberhalb von 7 ist "+r+".",
+    "Every odd return in k steps therefore needs an eligible prime q with 7 < q ≤ k. "+
+    (rejected?"All "+rejected+" primes strictly between 7 and "+r+" fail. ":"")+
+    "The first hit above 7 is "+r+"."));
+  txt("testSummary",tr("Alle Primzahlen von 3 bis "+r+" prüfen","Check every prime from 3 to "+r));
+  html("sieveRows",rows.map(({q,x,rem})=>
+    '<tr><th scope="row">'+q+'</th><td>'+rem+'</td><td>'+(x===null?
+    tr("kein Quadrat","not a square"):'<strong>'+x+'² ≡ '+rem+'</strong>')+'</td></tr>').join(""));
+  txt("extraCondition",index===0?
+    tr("Beim ersten Beispiel ist P + 2 = 39 nicht durch 11 teilbar. Hier beweisen der direkte Weg und die Untergrenze das Minimum 11 unabhängig von dieser Zusatzbedingung.",
+       "In the first example, P + 2 = 39 is not divisible by 11. The explicit walk and the lower bound establish the minimum 11 without that extra condition."):
+    tr("Dieses Beispiel erfüllt die Zusatzbedingung. P + 2 = "+fmt(P+2)+" = "+r+" × "+fmt((P+2)/r)+".",
+       "This example meets the extra condition. P + 2 = "+fmt(P+2)+" = "+r+" × "+fmt((P+2)/r)+"."));
+}
+function drawTests(){
+  const {p,t,q,pair,r,d,tests}=walk;
+  txt("boundTitle",tr("Warum mindestens "+r+"?","Why at least "+r+"?"));
+  html("question",tr(
+    "Wir suchen Primzahlen <i>q</i>, bei denen −"+t+" und eine Quadratzahl beim Teilen durch <i>q</i> denselben Rest lassen. Auch 0 zählt. Die Zeile richtet sich nach dem Rest von <i>q</i> bei Division durch&nbsp;8.",
+    "Look for primes <i>q</i> for which −"+t+" and a square have the same remainder when divided by <i>q</i>. Zero counts. The table groups primes by their remainder on division by 8."));
+  const mod3=(3-t%3)%3;
+  txt("smallPrime",tr("Beim Teilen durch 3 lässt −"+t+" den Rest "+mod3+". Quadrate können hier nur den Rest 0 oder 1 haben.",
+      "Dividing −"+t+" by 3 leaves remainder "+mod3+". Squares can only leave 0 or 1 here."));
+  let reason;
+  if(p===5) reason=tr("Unter 7 passt nur die 5. Erst mit der 7 ist das Paar vollständig. Fünf Schritte reichen daher in keiner Ebene.",
+                      "Below 7 only 5 qualifies. It needs a partner from class 7. Five steps cannot work in any plane.");
+  else if(p===11) reason=tr("3, 5 und 7 scheitern alle. Die 11 gehört zur Klasse 3 und ist der erste Treffer.",
+                            "3, 5 and 7 all fail. At 11 the remainder is 0, and 11 itself belongs to class 3.");
+  else if(r===3) reason=tr("Schon die 3 passt. Ein einziger Schritt kann den Weg nicht schließen.",
+                           "The prime 3 already qualifies. A single step cannot close the walk.");
+  else if(d===1) reason=tr("Die Klasse 3 liefert "+r+". Die beiden anderen Klassen wären erst bei "+pair+" vollständig.",
+                           "Class 3 gives "+r+". Completing the other two classes would take "+pair+".");
+  else reason=tr("Die Klassen 5 und 7 liefern das Paar "+d+" und "+r+". In Klasse 3 müssten wir bis "+q[0]+" warten.",
+                 "Classes 5 and 7 give the pair "+d+" and "+r+". Class 3 makes us wait until "+q[0]+".");
+  if(p===3761) reason+=tr(" Nur hier liegt das Minimum bei 67, dem höchsten Wert unter den 668 Primzahlen der Auswahl.",
+    " This is the only minimum of 67, the largest among the 668 primes available here.");
+  txt("lowerText",reason);
+  html("primeTests",tests.map(({res,tried,v,x,remainder,winner})=>{
+    const candidates=tried.map(a=>{
+      let ok=a===v;
+      return '<span class="'+(ok?"hit":"miss")+'">'+a+'<span aria-hidden="true">'+(ok?'✓':'')+'</span><span class="sr"> '+(ok?tr("passt","eligible"):tr("passt nicht","ineligible"))+'</span></span>';
+    }).join(" ");
+    return '<tr class="'+(winner?'winner':'')+'"><th scope="row">'+res+'</th><td><div class="tried">'+candidates+
+      '</div></td><td class="math">'+x+'² ≡ '+remainder+'</td><td class="result">a'+subscript(res)+' = '+v+'</td></tr>';
+  }).join(""));
+  txt("calc","min("+q[0]+", max("+q[1]+", "+q[2]+")) = "+r);
+  html("answer","<i>f</i><sub>ℚ</sub>("+t+") = "+r);
+}
+function drawConstruction(){
+  const {p,t,q,pair,r,d,D,s,c,e,n,w,vectors,counts,points,steps}=walk;
+  let shape = r===3
+    ? tr("Hier entsteht ein gleichseitiges Dreieck. Jede Richtung kommt einmal vor.",
+         "Here the walk forms an equilateral triangle. Each direction occurs once.")
+    : tr("Mehrere Schritte dürfen in dieselbe Richtung gehen. So hat der Weg "+r+" Schritte, aber nur drei Ecken. Er ist kein regelmäßiges "+r+"-Eck.",
+         "Steps can repeat in the same direction. This walk takes "+r+" steps and turns at only three corners. It is not a regular polygon with "+r+" sides.");
+  txt("buildText",shape);
+  txt("returnText",s+"A + "+c+"B + "+c+"C = (0, 0, 0)");
+  function direction(i) {
+    if(walk.P && i>0) return triple(vectors[i])+"/"+c;
+    return triple(vectors[i],c);
+  }
+  if(walk.P) {
+    html("vectorList",vectors.map((v,i)=>
+      '<div class="record"><dt class="'+tags[i]+'">'+tags[i]+'</dt><dd>'+counts[i]+' × '+direction(i)+
+      '<br><span class="partial">= '+triple(mul(counts[i],v),c)+'</span></dd></div>').join("")+
+      '<div class="record"><dt>Σ</dt><dd class="vtotal">'+r+tr(" Schritte"," steps")+' · '+triple(points[r],c)+'</dd></div>');
+  }
+  html("vectorData",vectors.map((v,i)=>
+    '<tr><th scope="row" class="'+tags[i]+'"><span class="line"></span>'+tags[i]+'</th><td>'+counts[i]+
+    '</td><td class="coord">'+direction(i)+'</td><td class="coord">'+triple(mul(counts[i],v),c)+'</td></tr>').join(""));
+  html("vectorSum",'<tr><th scope="row">'+tr("Summe","Total")+'</th><td>'+r+'</td><td></td><td class="coord">'+triple(points[r],c)+'</td></tr>');
+  html("pointList",points.map((v,i)=>
+    '<tr><td>'+i+'</td><td>'+(i?tags[steps[i-1]]:tr("Start","Start"))+'</td><td class="coord">'+triple(v,c)+'</td></tr>').join(""));
+  const numerators=walk.P ?
+    '<p>'+tr('Vor der Division durch ','Before dividing by ')+c+tr(' lauten die Zähler',' the numerators are')+'</p>'+
+    '<p class="coord" id="scaled">'+vectors.map((v,i)=>'c'+tags[i]+' = '+triple(v)).join('<br>')+'</p>':"";
+  const route= walk.P?tr("Der erste Treffer oberhalb von 7 gibt <i>r</i> = "+r+". Für diesen expliziten Weg setzen wir <i>d</i> = 1.",
+    "The first hit above 7 gives <i>r</i> = "+r+". For this explicit walk we set <i>d</i> = 1.") : d===1?
+    tr("Der Treffer in Klasse 3 gibt <i>r</i> = "+r+". Wir setzen <i>d</i> = 1.",
+       "The hit in class 3 gives <i>r</i> = "+r+". Set <i>d</i> = 1."):
+    tr("Beim Paar steht <i>r</i> = "+r+" für die größere Primzahl und <i>d</i> = "+d+" für die kleinere.",
+       "In the pair, <i>r</i> = "+r+" is the larger prime and <i>d</i> = "+d+" the smaller one.");
+  html("work",'<div><h3>'+tr("Die Ebene finden","Finding the plane")+'</h3><p>'+route+'</p>'+
+    '<p class="mathline">t = 2'+(walk.P?"m":"p")+' = '+fmt(t)+'<br>s = (r − d)/2 = '+s+'<br>c = (r + d)/4 = '+c+'<br>D = rd = '+D+'</p>'+
+    '<p>'+tr("Die ganzzahligen Vektoren <i>e</i> und <i>n</i> stammen aus einer endlichen Suche. Die Ebene durch den Ursprung steht senkrecht auf <i>n</i>.",
+      "A finite search gives integer vectors <i>e</i> and <i>n</i>. The plane through the origin is perpendicular to <i>n</i>.")+'</p>'+
+    '<p class="coord">e = '+triple(e)+'<br>n = '+triple(n)+'<br>n × e = '+triple(w)+'</p>'+numerators+
+    '<p class="mathline">|e|² = '+t+', &nbsp; |n|² = '+D+', &nbsp; n · e = 0</p>'+
+    '<p class="tiny">'+tr("Die Zeichnung verwendet die senkrechten Achsen <i>e</i> und <i>n</i> × <i>e</i>, beide auf Länge 1 gebracht. Nur zum Zeichnen werden Werte gerundet.",
+    "The drawing uses the perpendicular axes <i>e</i> and <i>n</i> × <i>e</i>, both scaled to unit length. Rounding is confined to the diagram.")+'</p></div>'+
+    '<div><h3>'+tr("Die drei Schritte bilden","Constructing the three steps")+'</h3>'+
+    '<p class="mathline">A = e<br>B = (−se + n × e)/(2c)<br>C = (−se − n × e)/(2c)</p>'+
+    '<p>'+tr("Beide Summanden stehen senkrecht auf <i>n</i> und aufeinander. Damit liegen alle Schritte in der Ebene. Für ihre Längen gilt",
+    "The two terms are perpendicular to <i>n</i> and to each other. All steps lie in the plane. Their lengths satisfy")+'</p>'+
+    '<p class="mathline">s² + rd = '+s*s+' + '+D+' = '+(4*c*c)+' = 4c²<br>|B|² = |C|² = |e|²(s² + rd)/(4c²) = '+t+'.</p>'+
+    '<p>'+tr("In <i>c</i>B + <i>c</i>C heben sich die Kreuzprodukte auf. Es bleibt −<i>s</i>A. Das gleicht die gesamte Strecke in Richtung A genau aus.",
+    "The cross products cancel in <i>c</i>B + <i>c</i>C, leaving −<i>s</i>A. This exactly cancels the initial displacement.")+'</p>'+
+    '<p class="tiny">'+tr("Der Faktor <i>c</i> macht alle Schritte ganzzahlig. Seine Minimalität wird hier nicht behauptet.",
+    "The factor <i>c</i> clears the denominators. No claim is made that it is the least possible factor.")+'</p></div>');
+}
+function drawSpace(){
+  const det=dot(cross(spatial[0],spatial[1]),spatial[2]);
+  check(det!==0 && spatial.length===5 && spatial.every(v=>norm(v)===10) && norm(spatial.reduce(add,zero))===0,"Spatial witness");
+  html("spaceVectors",spatial.map(v=>'<span>'+triple(v)+'</span>').join(" "));
+  txt("volume",tr("Ihre Summe ist (0, 0, 0). Die ersten drei Schritte spannen einen Körper mit Volumen "+Math.abs(det)+" auf. Das ist der Betrag ihrer Determinante "+minus(det)+". In einer Ebene wäre das Volumen null.",
+  "Their sum is (0, 0, 0). The determinant of the first three vectors is "+minus(det)+". Its absolute value is the volume of the parallelepiped they span. In a plane this volume would be zero."));
+}
+
+// Orthogonal coordinates along e and n × e, measured in single steps.
+// Only the SVG uses square roots or rounded pixels.
+function diagram(){
+  const {s,c,r,t,D,e,w,points,steps,counts}=walk;
+  const svg=$("diagram"), W=svg.clientWidth, H=svg.clientHeight;
+  if(!W || !H) return;
+  svg.setAttribute("viewBox","0 0 "+W+" "+H);
+  const mobile=W<440, padY=mobile?44:49;
+  const tall = Math.sqrt(D)/2>s;
+  const left=tall?(mobile?62:76):(mobile?23:34), right=mobile?21:34;
+  const raw=points.map(v=>{
+    const a=dot(v,e)/(t*c), b=dot(v,w)/(Math.sqrt(D)*t*c);
+    return tall?[b,-a]:[a,-b];
+  });
+  const xs=raw.map(v=>v[0]), ys=raw.map(v=>v[1]);
+  const x0=Math.min(...xs), y0=Math.min(...ys);
+  const width=Math.max(...xs)-x0, height=Math.max(...ys)-y0;
+  const scale=Math.min((W-left-right)/width,(H-2*padY)/height);
+  const pts=raw.map(([x,y])=>[(W+left-right-width*scale)/2+(x-x0)*scale,(H-height*scale)/2+(y-y0)*scale]);
+  const ends=[0,s,s+c,r], palette=["#174862","#056e62","#ad4822"];
+  const center=mul(1/3,add(add(pts[0],pts[s]),pts[s+c]));
+  const pos=v=>v.map(x=>+x.toFixed(3)).join(",");
+  const at=v=>'cx="'+v[0]+'" cy="'+v[1]+'"';
+  const labelAt=v=>'x="'+v[0]+'" y="'+v[1]+'"';
+  const mid=(x,y)=>mul(.5,add(x,y));
+  const move=(v,u,a)=>add(v,mul(a,u));
+  const distance=(v,u)=>Math.hypot(v[0]-u[0],v[1]-u[1]);
+  const clear=pts.slice(0,r).map((v,i)=>Math.min(...pts.slice(0,r).map((u,j)=>j===i?Infinity:distance(v,u))));
+  const tight=Math.min(...clear)<20;
+  const numbered=scale>=38 && Math.min(...clear)>=20 && r<=13;
+  const thick=tight?2:3;
+  const size=numbered?Math.min(mobile?9.5:11,(Math.min(...clear)-5)/2):Math.min(4,scale*.13);
+  const title=tr("Ein geschlossener Weg mit "+r+" Schritten","A closed walk with "+r+" steps");
+  const desc=tr("Dreieck mit "+s+" Schritten in Richtung A und je "+c+" in Richtung B und C. Nach "+k+" Schritten liegt der Punkt bei ",
+    "Triangle with "+s+" steps along A and "+c+" each along B and C. After "+k+" steps the position is ")+triple(points[k],c)+".";
+  let out='<title id="figTitle">'+title+'</title><desc id="figDesc">'+desc+'</desc>';
+  const grid=scale*(scale<12?4:scale<21?2:1)/(scale>120?4:scale>60?2:1);
+  out+='<defs><pattern id="grid" patternUnits="userSpaceOnUse" x="'+(pts[0][0]-2)+'" y="'+(pts[0][1]-2)+'" width="'+grid+'" height="'+grid+'"><circle cx="2" cy="2" r="1" fill="#c6d9d4"/></pattern></defs>';
+  out+='<rect x="0" y="12" width="'+W+'" height="'+(H-24)+'" fill="url(#grid)"/>';
+  out+='<path d="M'+pos(pts[0])+'L'+pos(pts[s])+'L'+pos(pts[s+c])+'Z" fill="#0b796d" fill-opacity=".065"/>';
+  let labels="", targets="";
+  for(let j=0;j<3;j++){
+    const lo=ends[j],hi=ends[j+1],a=pts[lo],b=pts[hi],m=mid(a,b);
+    const u=mul(1/distance(a,b),add(b,mul(-1,a)));
+    let v=[u[1],-u[0]];
+    if(dot(v,add(m,mul(-1,center)))<0) v=mul(-1,v);
+    const color=palette[j];
+    const label=move(m,v,mobile?28:32);
+    if(Math.abs(v[0])>.6) label[0]+=Math.sign(v[0])*7;
+    label[0]=Math.max(27,Math.min(W-27,label[0]));
+    label[1]=Math.max(13,Math.min(H-13,label[1]));
+    labels+='<text class="side" text-anchor="middle" '+labelAt(label)+' dy=".35em" fill="'+color+'">'+counts[j]+' × '+tags[j]+'</text>';
+    for(let i=lo;i<hi;i++){
+      const a=pts[i],b=pts[i+1],m=mid(a,b);
+      const done=i<k, ink=done?color:"#536d78";
+      const small=scale<33 || tight;
+      const stroke=done?(k<r&&i===k-1?thick+1.5:thick):1.6;
+      out+='<path class="segment" d="M'+pos(a)+'L'+pos(b)+'" fill="none" stroke="'+ink+'" stroke-width="'+stroke+'"'+(done?"":' stroke-dasharray="4 4"')+'/>';
+      if(!small || (i-lo===Math.floor(counts[j]/3) && !(scale<16 && counts[j]===1))) {
+        const length=small?5:scale>70?8:6;
+        const tip=move(m,u,length*.48),tail=move(m,u,-length*.52);
+        out+='<path d="M'+pos(move(tail,v,length*.68))+'L'+pos(tip)+(tight?'':'L'+pos(move(tail,v,-length*.68)))+'" fill="none" stroke="'+ink+'" stroke-width="'+(done?2.45:1.55)+'" stroke-linecap="round" stroke-linejoin="round"/>';
+      }
+      if(tight && i>lo) {
+        out+='<path d="M'+pos(a)+'L'+pos(move(a,v,5))+'" stroke="'+ink+'" stroke-width="1.5"/>';
+      }
+      targets+='<path d="M'+pos(a)+'L'+pos(b)+'" data-step="'+(i+1)+'" stroke="transparent" stroke-width="'+Math.min(25,scale*.7)+'" style="cursor:pointer"/>';
+    }
+  }
+  out+=labels;
+  const active=k===r?0:k;
+  for(let j=0;j<r;j++){
+    const i=(j+active+1)%r, v=pts[i], here=i===active, corner=ends.includes(i);
+    const rgb= i===0 ? palette[0] : i<=k?palette[steps[i-1]]:"#536d78";
+    const rad=here ? (numbered?size:Math.min(5.5,scale*.37)) : !corner&&tight?1.2:size;
+    if(here) out+='<circle '+at(v)+' r="'+(rad+4)+'" fill="none" stroke="'+rgb+'" stroke-width="1.5"/>';
+    if(!tight||here||corner) out+='<circle '+at(v)+' r="'+rad+'" fill="'+(here?rgb:"#fcfcf9")+'" stroke="'+rgb+'" stroke-width="'+(tight?1.6:2.1)+'"/>';
+    if(numbered) out+='<text class="node" style="font-size:'+Math.min(12,size*1.35)+'px" '+labelAt(v)+' dy=".35em" text-anchor="middle" fill="'+(here?"white":rgb)+'">'+i+'</text>';
+    const target=i|| (k===r?0:r);
+    targets+='<circle '+at(v)+' r="'+Math.max(3,Math.min(19,clear[i]*.48))+'" fill="transparent" data-step="'+target+'"/>';
+  }
+  const start=[Math.max(36,pts[0][0]),Math.min(H-9,pts[0][1]+(numbered?34:27))];
+  out+='<text class="start" text-anchor="middle" '+labelAt(start)+' fill="#174862">'+(k===r?tr("Start = Ziel","Start = end"):tr("Start","Start"))+'</text>';
+  svg.innerHTML=out+targets;
+}
+function setStep(j){
+  k=Math.max(0,Math.min(walk.r,j));
+  const {r,c,points,steps}=walk;
+  const action=tr("Schritt ","Step ")+k+tr(" von "," of ")+r;
+  $("step").max=String(r);
+  $("step").value=String(k);
+  $("step").style.setProperty("--pct",(k/r*100)+"%");
+  $("step").setAttribute("aria-valuetext",action);
+  $("back").disabled=k===0;
+  txt("stepLabel",action);
+  txt("nextText",k===r?tr("Schritt 1","Step 1"):k===r-1?tr("Zum Ziel","Finish"):tr("Weiter","Next"));
+  $("next").setAttribute("aria-label",k===r?tr("Schritt 1 zeigen","Show step 1"):tr("Nächster Schritt","Next step"));
+  if(walk.P) txt("seven",k===7?tr("Voller Weg","Show full walk"):tr("Nach 7 Schritten","After 7 steps"));
+  txt("position","P"+subscript(k)+" = "+triple(points[k],c));
+  txt("state",k===0?tr("Startpunkt","Starting point"):k===r?tr("Zurück am Start","Back at the start"):
+      tr("Schritt ","Step ")+k+" / "+r+" · "+tags[steps[k-1]]);
+  if(walk.P && k===7) txt("state",tr("Noch "+(r-k)+" Schritte",""+(r-k)+" steps to go"));
+  $("pointList").querySelector("[aria-current]")?.removeAttribute("aria-current");
+  $("pointList").children[k].setAttribute("aria-current","step");
+  diagram();
+}
+function render(){
+  const {p,t,r,s,c}=walk;
+  document.documentElement.lang=de?"de":"en";
+  document.title=tr("Ungerade Wege in einer Ebene | Satz C","Odd walks in a plane | Theorem C");
+  $("de").setAttribute("aria-pressed",String(de));
+  $("en").setAttribute("aria-pressed",String(!de));
+  const gap=!!walk.P;
+  document.body.classList.toggle("gap",gap);
+  $("primeMode").setAttribute("aria-pressed",String(!gap));
+  $("gapMode").setAttribute("aria-pressed",String(gap));
+  document.querySelectorAll("#controls, #intro > .lead, #space, #bound, #primeMark").forEach(el=>el.hidden=gap);
+  document.querySelectorAll("#gapControls, #gapBound, #beyond, #gapMark").forEach(el=>el.hidden=!gap);
+  if(gap) {
+    document.title=tr("Wenn 7 nicht reicht | Ebene Wege","When 7 falls short | Planar walks");
+    drawGap();
+  } else {
+    $("jump").href="#bound";
+    html("heading",tr('In <em>'+r+'</em> Schritten <br>zurück zum Start','Back to the start <br>in <em>'+r+'</em> steps'));
+    txt("jumpText",tr("Warum genau "+r+" Schritte?","Why exactly "+r+" steps?"));
+    html("length",'<span class="expanded">√(2 × '+p+')</span><span class="compact">√(2p)</span> = √'+t);
+    drawTests();
+    drawSpace();
+  }
+  html("countSum",'<b class="A">'+s+'</b> + <b class="B">'+c+'</b> + <b class="C">'+c+'</b> = '+r);
+  $("prime").placeholder=tr("p wählen","Other p");
+  $("submit").setAttribute("aria-label",tr("Primzahl übernehmen","Use this prime"));
+  $("back").setAttribute("aria-label",tr("Voriger Schritt","Previous step"));
+  presets.forEach(b=>b.setAttribute("aria-pressed",String(+b.value===p)));
+  $("diagram").dataset.wide=String(Math.min(walk.s,Math.sqrt(walk.D)/2)>.6*Math.max(walk.s,Math.sqrt(walk.D)/2));
+  drawConstruction();
+  setStep(k);
+}
+function clearError(){
+  $("invalid").hidden=true;
+  txt("invalid","");
+  $("prime").removeAttribute("aria-invalid");
+}
+function choose(p){
+  clearError();
+  walk=makeWalk(p);
+  k=walk.r;
+  $("prime").value=presets.some(btn=>+btn.value===p)?"":String(p);
+  render();
+}
+function submit(){
+  const field=$("prime"), raw=field.value.trim(), value=Number(raw);
+  if(!/^[0-9]+$/.test(raw) || !cases.has(value)){
+    const near=Array.from(cases.keys()).find(p=>p>=value)??4999;
+    txt("invalid",tr("Gib eine ungerade Primzahl von 3 bis 4999 ein, zum Beispiel "+near+".",
+      "Enter an odd prime between 3 and 4999, for example "+near+"."));
+    $("invalid").hidden=false;
+    field.setAttribute("aria-invalid","true");
+    field.focus();
+    return;
+  }
+  choose(value);
+}
+$("primeMode").addEventListener("click",()=>switchView(false));
+$("gapMode").addEventListener("click",()=>switchView(true));
+document.querySelectorAll("#gapControls button[value]").forEach(b=>b.addEventListener("click",()=>{
+  walk=makeGap(+b.value);
+  k=walk.r;
+  render();
+}));
+$("seven").addEventListener("click",()=>setStep(k===7?walk.r:7));
+html("primes",Array.from(cases.keys(),p=>'<option value="'+p+'"></option>').join(""));
+$("controls").addEventListener("submit",ev=>{ev.preventDefault();submit()});
+$("prime").addEventListener("input",clearError);
+presets.forEach(btn=>btn.addEventListener("click",()=>choose(+btn.value)));
+$("showFive").addEventListener("click",()=>choose(5));
+$("back").addEventListener("click",()=>setStep(k-1));
+$("next").addEventListener("click",()=>setStep(k===walk.r?1:k+1));
+$("step").addEventListener("input",ev=>setStep(+ev.target.value));
+$("diagram").addEventListener("click",ev=>{
+  if(ev.target.hasAttribute("data-step")) setStep(+ev.target.getAttribute("data-step"));
+});
+for(const lang of ["de","en"]) $(lang).addEventListener("click",()=>{
+  de=lang==="de";
+  render();
+  if(!walk.P && !$("invalid").hidden) submit();
+});
+render();
+if(window.ResizeObserver) new ResizeObserver(diagram).observe($("diagram"));
+else window.addEventListener("resize",diagram);
+</script>
+</body>
+</html>

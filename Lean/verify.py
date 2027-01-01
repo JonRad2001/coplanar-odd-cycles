@@ -15,13 +15,12 @@ import time
 ROOT = Path(__file__).resolve().parent
 VERSION = "4.33.1"
 REV = "0df444a360eaa60ab8c11dca51a86af692955474"
-PARTS = ("Criterion", "Prime", "Short", "Bounds", "Construction", "Rational",
-         "Examples", "Local", "Assemble", "Frame", "ThreeSquares", "SelectPrime",
-         "PrimeMinimum", "Realization", "RefinedMinimum", "Perpendicular",
-         "RefinedSelection", "TheoremB")
+PARTS = ('Criterion', 'Prime', 'Short', 'Bounds', 'Construction', 'Rational', 'Examples', 'Local', 'Assemble', 'Frame', 'ThreeSquares', 'SelectPrime', 'PrimeMinimum', 'Realization', 'RefinedMinimum', 'Perpendicular', 'RefinedSelection', 'TheoremB', 'CompositeParameter', 'CompositeProgression', 'CompositeExactProgression', 'CompositeSeparation', 'ConicWalk', 'PrimeThreshold', 'CompositeExample', 'CompositeBound', 'CompositeFamily', 'SharpBound', 'ThresholdMinimum', 'TransferConic', 'CompositeExactUpper', 'EligibleWalk', 'RationalExistence', 'TheoremA', 'TheoremC', 'PrimeExamples', 'PrimeFormula', 'CompositeExact', 'CompositeExamples', 'CompositeGap')
+ADDED = ('PlanarCycles.CompositeParameter', 'PlanarCycles.CompositeProgression', 'PlanarCycles.CompositeExactProgression', 'PlanarCycles.CompositeSeparation', 'PlanarCycles.ConicWalk', 'PlanarCycles.PrimeThreshold', 'PlanarCycles.CompositeExample', 'PlanarCycles.CompositeBound', 'PlanarCycles.CompositeFamily', 'PlanarCycles.SharpBound', 'PlanarCycles.ThresholdMinimum', 'PlanarCycles.TransferConic', 'PlanarCycles.CompositeExactUpper', 'PlanarCycles.EligibleWalk', 'PlanarCycles.RationalExistence', 'PlanarCycles.TheoremA', 'PlanarCycles.TheoremC', 'PlanarCycles.PrimeExamples', 'PlanarCycles.PrimeFormula', 'PlanarCycles.CompositeExact', 'PlanarCycles.CompositeExamples', 'PlanarCycles.CompositeGap')
+TARGETS = ('PlanarCycles.composite_counterexample', 'PlanarCycles.composite_exact_minimum', 'PlanarCycles.composite_exact_targets', 'PlanarCycles.composite_family', 'PlanarCycles.composite_minimum_59', 'PlanarCycles.composite_separation', 'PlanarCycles.composite_unbounded_gap_infinite', 'PlanarCycles.eligible_walk', 'PlanarCycles.minimum_iff_scan', 'PlanarCycles.qminimum_7522', 'PlanarCycles.qwalk_le_iff_primeThreshold', 'PlanarCycles.rational_existence', 'PlanarCycles.sharp_construction', 'PlanarCycles.theorem_A', 'PlanarCycles.theorem_C', 'PlanarCycles.theorem_C_formula')
+RECEIPT_SHA = 'b4535b21113f0ccd7b4879489e9dd76b6b909683b33617b2c2d1b36777a4b846'
 MODULES = ["PlanarCycles." + part for part in PARTS] + ["PlanarCycles"]
-DECL = re.compile(r"^(theorem|lemma|def|structure|abbrev|inductive)\s+([^ :\n]+)")
-REPORT = re.compile(r"'([^']+)' (?:depends on axioms: \[([^]]*)\]|does not depend on any axioms)")
+REPORT = re.compile(r"'(\S+)' (?:depends on axioms: \[([^]]*)\]|does not depend on any axioms)")
 STANDARD = {"propext", "Classical.choice", "Quot.sound"}
 
 
@@ -77,45 +76,189 @@ def enough_memory(max_wait, shared=False):
         time.sleep(8)
 
 
-def declarations(source):
-    # The library uses named namespaces, one declaration per header at column zero.
-    namespaces = []
-    for line in source.splitlines():
-        if line.startswith("namespace "):
-            namespaces.append(line.split()[1])
-        elif line.startswith("end "):
-            require(namespaces and namespaces.pop() == line.split()[1], "Unbalanced namespace")
-        elif match := DECL.match(line):
-            kind, name = match.groups()
-            yield ".".join(namespaces + [name]), kind
-    require(not namespaces, "Unclosed namespace")
+# Deliberately narrow Lean source style. Ambiguous headers must fail, not disappear.
+IDENT = r"[^\W\d][\w']*"
+NAME = IDENT + r"(?:\." + IDENT + r")*"
+KINDS = r"theorem|lemma|def|structure|abbrev|inductive"
+HEADER = re.compile(r"(?:(?:noncomputable|protected|public)\s+)*(" + KINDS +
+                    r")\s+(" + NAME + r")(?=$|[\s:({⦃\[])")
+CONTROL = re.compile(r"\b(?:" + KINDS + r"|namespace|section|end|import|set_option|where)\b")
+FORBIDDEN = re.compile(
+    r"\b(?:sorry|admit|axioms?|sorryAx|constant|constants|postulate|opaque|native_decide|"
+    r"ofReduceBool|ofReduceNat|implemented_by|unsafe|partial|extern|meta|private|mutual|"
+    r"class|instance|example|alias|export|variable|variables|include|omit|axiomDecl|initialize|proof_wanted|"
+    r"builtin_initialize|run_tac|run_elab|run_cmd|elab|macro|macro_rules|syntax|"
+    r"notation|infix|prefix|postfix|attribute|register_option|declare_syntax_cat|irreducible_def)\b"
+    r'|["«»\x60#]')
 
 
-def inspect_sources():
-    expected = {}
-    declared_in = {}
-    files = [Path(*m.split(".")).with_suffix(".lean") for m in MODULES]
-    require(set((ROOT / "PlanarCycles").rglob("*.lean")) == {ROOT / f for f in files[:-1]},
+COMMENT = re.compile(r"--|/-|-/")
+BLOCK = re.compile(r"/-|-/")
+
+
+def code_lines(source, module):
+    """Mask nested block comments and line comments without joining identifiers."""
+    depth = 0
+    for number, line in enumerate(source.removeprefix("\ufeff").splitlines(), 1):
+        where = f"{module}:{number}"
+        start = 0
+        chunks = []
+        while True:
+            token = (BLOCK if depth else COMMENT).search(line, start)
+            if not token:
+                if not depth:
+                    chunks.append(line[start:])
+                break
+            if not depth:
+                chunks.append(line[start:token.start()] + " ")
+                if token[0] == "--":
+                    break
+                require(token[0] == "/-", "Stray comment terminator in " + where)
+            depth += 1 if token[0] == "/-" else -1
+            start = token.end()
+        code = "".join(chunks).rstrip()
+        if code:
+            yield where, code
+    require(not depth, "Unclosed comment in " + module)
+
+
+def section_parameter(lines, where, binder):
+    """Read one typed section binder. Never consume a declaration as part of its type."""
+    header = re.match(r"[({]\s*(" + IDENT + r")\s*:(?!=)", binder)
+    require(header and header[1] != "_", "Expected one typed section parameter at " + where)
+    closing = {"(": ")", "{": "}", "[": "]"}
+    stack = []
+    start = where
+    has_type = False
+    while True:
+        require(not FORBIDDEN.search(binder) and not CONTROL.search(binder) and
+                ":=" not in binder and ";" not in binder, "Invalid section parameter at " + where)
+        body = binder[header.end():] if where == start else binder
+        has_type |= bool(body.strip(" \t)}]"))
+        for i, char in enumerate(binder):
+            if char in closing:
+                stack.append(closing[char])
+            elif char in ")}]":
+                require(stack and stack.pop() == char, "Unbalanced binder at " + where)
+                if not stack:
+                    require(has_type and i == len(binder) - 1, "Invalid binder at " + where)
+                    return header[1]
+        where, binder = next(lines, (start, ""))
+        require(binder and binder[0].isspace(), "Unclosed section parameter at " + start)
+
+
+def scan(source, module):
+    imports, names, scopes = set(), {}, []
+    lines = code_lines(source, module)
+    for where, line in lines:
+        text = line.lstrip()
+        # A namespace has no local binder set. An explicit section owns its parameters.
+        params = scopes[-1][1] if scopes else None
+        if params is not None and (match := re.fullmatch(r"variable\s+(.+)", text)):
+            param = section_parameter(lines, where, match[1])
+            require(param not in params, "Duplicate section parameter at " + where)
+            params.add(param)
+            continue
+        if params is not None and (match := re.fullmatch(r"include\s+(" + IDENT + ")", text)):
+            require(match[1] in params, "Unknown section parameter at " + where)
+            continue
+        marker = FORBIDDEN.search(text)
+        if marker:
+            raise RuntimeError(f"Unsupported command or marker {marker[0]!r} at {where}")
+        if match := re.fullmatch(r"(?:public\s+)?import\s+(" + NAME + ")", text):
+            dep = match[1]
+            if dep.startswith("PlanarCycles."):
+                require(dep not in imports, "Duplicate import at " + where)
+                imports.add(dep)
+            else:
+                require(dep.partition(".")[0] in {"Mathlib", "Std", "Init", "Lean"},
+                        "Unsupported import at " + where + ": " + dep)
+            continue
+        if match := re.fullmatch(r"namespace\s+(" + NAME + ")", text):
+            scopes.append((match[1], None))
+            continue
+        if match := re.fullmatch(r"(?:noncomputable\s+)?section(?:\s+(" + NAME + "))?", text):
+            scopes.append((match[1], set()))
+            continue
+        if match := re.fullmatch(r"end(?:\s+(" + NAME + "))?", text):
+            require(scopes and scopes.pop()[0] == match[1], "Unbalanced scope at " + where)
+            continue
+        if re.fullmatch(r"set_option\s+(?:maxHeartbeats|maxRecDepth)\s+\d+(?:\s+in)?", text):
+            continue
+        if text.startswith("@["):
+            attr = re.match(r"@\[(?:simp|ext|norm_cast|aesop safe|grind)\]\s*", text)
+            require(attr, "Unsupported attribute at " + where)
+            text = text[attr.end():]
+            if not text:
+                continue
+        if match := HEADER.match(text):
+            kind, short = match.groups()
+            name = ".".join([n for n, params in scopes if params is None] + [short])
+            require(name.startswith("PlanarCycles.") and name not in names and
+                    not {"_", "_root_"}.intersection(name.split(".")),
+                    "Invalid or duplicate declaration at " + where + ": " + name)
+            names[name] = kind
+            text = text[match.end():]
+            if kind in {"structure", "inductive"}:
+                text = re.sub(r"\bwhere$", "", text)
+        elif not line[0].isspace():
+            require(text.startswith("open "), "Unsupported top-level syntax at " + where)
+        require(not CONTROL.search(text), "Unsupported or hidden header at " + where)
+    require(not any(n or params for n, params in scopes), "Unclosed scope in " + module)
+    return imports, names
+
+
+def audit_text(groups, selected=None):
+    lines = ["import PlanarCycles"]
+    for module, names in groups.items():
+        keep = [n for n in names if selected is None or n in selected]
+        if keep:
+            lines.extend(("", "-- " + module))
+            lines.extend("#print axioms " + n for n in keep)
+    return "\n".join(lines) + "\n"
+
+
+def check_library(root, modules, added, targets, receipt_sha):
+    expected, groups, reachable = {}, {}, {}
+    files = [Path(*m.split(".")).with_suffix(".lean") for m in modules]
+    checks = [Path(stem + ".lean") for stem in ("Audit", "Receipt", "ReceiptC")]
+    require(set((root / "PlanarCycles").rglob("*.lean")) == {root / f for f in files[:-1]},
             "Unexpected or missing library module")
+    require(set(root.glob("*.lean")) == {root / f for f in checks + files[-1:]},
+            "Unexpected or missing root module")
     digest = hashlib.sha256()
-    for f in files + [Path("Audit.lean"), Path("Receipt.lean"), Path("lakefile.toml"),
-                      Path("lean-toolchain"), Path("lake-manifest.json")]:
-        source = (ROOT / f).read_text(encoding="utf-8")
+    sources = {}
+    for f in files + checks + [Path("lakefile.toml"), Path("lean-toolchain"),
+                               Path("lake-manifest.json")]:
+        source = (root / f).read_text(encoding="utf-8")
         digest.update(f.as_posix().encode() + b"\0" + source.encode() + b"\0")
         if f.suffix != ".lean":
             continue
         require(not re.search(r"\b(?:sorry|admit|axiom|native_decide|unsafe|implemented_by)\b", source),
                 "Unexpected marker in " + str(f))
-        if f in files:
-            for name, kind in declarations(source):
-                require(name.startswith("PlanarCycles.") and name not in expected, name)
-                expected[name] = kind
-                declared_in[name] = '.'.join(f.with_suffix('').parts)
-    commands = {}
-    for stem in ("Audit", "Receipt"):
-        lines = (ROOT / (stem + ".lean")).read_text(encoding="utf-8").splitlines()
-        require(lines.pop(0) == "import PlanarCycles", "Wrong audit import")
-        names = []
+        if f in checks:
+            sources[f.stem] = source
+            continue
+        module = ".".join(f.with_suffix("").parts)
+        deps, names = scan(source, module)
+        require(deps <= groups.keys(), "Missing or out-of-order imports: " + str(deps - groups.keys()))
+        if module == "PlanarCycles":
+            require(set(added) <= deps, "Missing direct umbrella import")
+        reachable[module] = deps.union(*(reachable[d] for d in deps))
+        require(not expected.keys() & names.keys(), "Duplicate declaration in " + module)
+        groups[module] = names
+        expected.update(names)
+    require(reachable["PlanarCycles"] == set(modules[:-1]),
+            "Incomplete umbrella imports")
+    require(expected and sources["Audit"] == audit_text(groups), "Incomplete declaration audit")
+    require(hashlib.sha256(sources["Receipt"].encode()).hexdigest() == receipt_sha,
+            "Original Theorem B receipt changed")
+    by_name = {n: m for m, names in groups.items() for n in names}
+    commands = {"Audit": set(expected)}
+    for stem in ("Receipt", "ReceiptC"):
+        lines = sources[stem].splitlines()
+        require(lines and lines.pop(0) == "import PlanarCycles", "Wrong receipt import")
+        names = set()
         module = None
         for line in lines:
             if not line:
@@ -124,17 +267,21 @@ def inspect_sources():
                 module = line[3:]
                 continue
             match = re.fullmatch(r"#print axioms (\S+)", line)
-            require(match, "Unexpected audit command: " + line)
-            name = match.group(1)
-            if stem == "Receipt":
-                require(module and module == declared_in.get(name), "Wrong receipt module for " + name)
-            names.append(name)
-        require(len(names) == len(set(names)), "Duplicate in " + stem)
-        commands[stem] = set(names)
-    require(expected and commands["Audit"] == expected.keys(), "Incomplete declaration audit")
-    require(1 <= len(commands["Receipt"]) <= 16 and
-            all(expected.get(n) == "theorem" for n in commands["Receipt"]), "Invalid receipt")
+            require(match, "Unexpected receipt command: " + line)
+            name = match[1]
+            require(name not in names and expected.get(name) == "theorem" and
+                    module == by_name.get(name), "Invalid theorem or module in " + stem + ": " + name)
+            names.add(name)
+        require(1 <= len(names) <= 16, "Invalid size of " + stem)
+        commands[stem] = names
+    require(len(targets) == len(set(targets)) and commands["ReceiptC"] == set(targets) and
+            all(by_name[n] in added for n in targets) and
+            sources["ReceiptC"] == audit_text(groups, targets), "Invalid Theorem C receipt")
     return files, expected, commands, digest.hexdigest()
+
+
+def inspect_sources():
+    return check_library(ROOT, MODULES, ADDED, TARGETS, RECEIPT_SHA)
 
 
 def check_report(out, expected):
@@ -156,12 +303,19 @@ def main():
     parser.add_argument("--lean", default="lean", help="Lean executable")
     parser.add_argument("--packages", type=Path, default=ROOT / ".lake/packages",
                         help="Directory holding the pinned Git checkouts and their built objects")
-    parser.add_argument("--built", type=Path, help="Reuse an existing project object directory")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--build-to", type=Path,
+                      help="Retain a fresh build in a new or empty directory")
+    mode.add_argument("--built", type=Path, help="Reuse an existing project object directory")
     parser.add_argument("--replay", action="store_true", help="Also replay the modules with leanchecker")
     parser.add_argument("--wait", type=int, default=0, help="Memory wait limit in seconds per call on Windows")
     parser.add_argument("--shared-windows", action="store_true",
                         help="Also check Windows commit headroom and concurrent Lean processes")
     args = parser.parse_args()
+    if args.build_to:
+        p = args.build_to
+        require(not p.is_symlink() and (not p.exists() or (p.is_dir() and not any(p.iterdir()))),
+                "--build-to needs a new or empty object directory")
     packages = args.packages.resolve()
     env = dict(os.environ, LEAN_NUM_THREADS="1")
     pin = json.loads((ROOT / "lake-manifest.json").read_text(encoding="utf-8"))
@@ -183,9 +337,18 @@ def main():
     print("Dependency revisions checked", len(paths))
     print("Source and configuration SHA256 (UTF-8, LF)", before, flush=True)
     workspace = (nullcontext(args.built.resolve()) if args.built else
+                 nullcontext(args.build_to.resolve()) if args.build_to else
                  tempfile.TemporaryDirectory(prefix=".verify-", dir=ROOT))
     with workspace as folder:
         objects = Path(folder)
+        stamp = objects / ".verified-source"
+        if args.build_to:
+            objects.mkdir(parents=True, exist_ok=True)
+            require(not any(objects.iterdir()), "Object directory is not empty")
+            stamp.write_text("pending", encoding="ascii")
+        if args.built and stamp.exists():
+            require(stamp.read_text(encoding="ascii").strip() == before,
+                    "Objects belong to a different source digest")
         env["LEAN_PATH"] = os.pathsep.join([str(objects)] + paths)
         if not args.built:
             (objects / "PlanarCycles").mkdir()
@@ -216,6 +379,8 @@ def main():
                     "Incomplete replay or unexpected diagnostic:\n" + output)
             print("leanchecker", len(lines), "modules PASS", flush=True)
     require(before == inspect_sources()[3], "Source files changed during the check")
+    if args.build_to:
+        stamp.write_text(before + "\n", encoding="ascii")
     count = sum(kind in ("theorem", "lemma") for kind in expected.values())
     print("PASS", len(expected), "explicit declarations including", count, "theorems")
 
